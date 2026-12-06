@@ -1,0 +1,43 @@
+
+@import "tailwindcss";
+
+@theme {
+  /* Brand colors */
+  --color-paper: #f8f7f3;
+  --color-teal: #0f766e;
+  --color-gold: #c6a56a;
+  --color-ink: #102a43;
+
+  /* Typography */
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Playfair Display", serif;
+
+  /* Shadows */
+  --shadow-soft: 0 12px 35px rgba(16, 42, 67, 0.10);
+}
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #243b53;
+  background: #fff;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: #d7e9e6;
+  color: #102a43;
+}
