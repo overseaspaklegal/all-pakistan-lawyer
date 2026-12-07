@@ -20,10 +20,12 @@ const steps = [
 export default function Home() {
   return (
     <>
+
       <section className="relative isolate overflow-hidden bg-paper">
+            <div id="find-a-lawyer"><HeroSearch /></div>
         <div className="absolute -right-24 -top-28 -z-10 h-[32rem] w-[32rem] rounded-full bg-teal/10 blur-3xl" />
         <div className="absolute -bottom-40 -left-24 -z-10 h-[28rem] w-[28rem] rounded-full bg-gold/10 blur-3xl" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:px-8 lg:pb-28 lg:pt-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-10 pt-6 lg:grid-cols-[1.08fr_0.92fr] lg:px-8 lg:pb-10 lg:pt-6">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-teal/15 bg-white/80 px-4 py-2 text-xs font-bold text-teal shadow-sm">
               <span className="h-2 w-2 rounded-full bg-teal" /> A nationwide legal directory
@@ -34,7 +36,7 @@ export default function Home() {
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
               Discover legal professionals across Pakistan by location and area of practice. Start with the information you need to make a confident next step.
             </p>
-            <div id="find-a-lawyer"><HeroSearch /></div>
+            {/* <div id="find-a-lawyer"><HeroSearch /></div> */}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-semibold text-slate-500">
               <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-teal" /> Clear lawyer profiles</span>
               <span className="inline-flex items-center gap-2"><MapPinIcon /> Nationwide discovery</span>
@@ -56,10 +58,10 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-xl bg-white p-4 shadow-soft sm:flex">
+            {/* <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-xl bg-white p-4 shadow-soft sm:flex">
               <div className="rounded-lg bg-teal/10 p-2 text-teal"><FileText size={20} /></div>
               <div><p className="text-xs font-bold text-ink">Start with your legal need</p><p className="mt-1 text-[11px] text-slate-500">Find a relevant practice area</p></div>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>

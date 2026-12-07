@@ -24,16 +24,17 @@ export default function HeroSearch() {
 
   return (
     <>
-      <div className="mt-9 mb-1 flex items-center justify-center gap-2">
-        <Search size={16} className="text-teal" />
-        <span className="text-xl font-bold uppercase tracking-wider text-ink">
+     <div className="max-w-7xl mx-auto px-4">
+      <div className="mt-3 mb-1 flex items-center justify-center gap-2">
+        <Search size={20} className="text-teal" />
+        <span className="text-2xl font-extrabold font-display uppercase tracking-wider text-teal">
           Find a Lawyer
         </span>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="mt-6 grid gap-3 rounded-2xl bg-white p-3 shadow-soft md:grid-cols-[0.9fr_1.5fr_auto] md:p-4"
+        className="mt-6 grid gap-3 rounded-2xl bg-white p-3 shadow-soft md:grid-cols-3 md:p-4 "
       >
         <label className="flex min-w-0 items-center gap-3 rounded-xl border-t border-slate-100 px-3 py-3 md:border-l md:border-t-0">
           <MapPin className="shrink-0 text-teal" size={20} />
@@ -46,7 +47,7 @@ export default function HeroSearch() {
             <select
               value={selectedCity}
               onChange={(e) => dispatch(setSelectedCity(e.target.value))}
-              className="mt-1 w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none"
+              className="mt-1 w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none cursor-pointer"
             >
               <option value="">Any city</option>
               <option>Lahore</option>
@@ -69,7 +70,7 @@ export default function HeroSearch() {
             <select
               value={selectedPractice}
               onChange={(e) => dispatch(setSelectedPractice(e.target.value))}
-              className="mt-1 w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none"
+              className="mt-1 w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none cursor-pointer"
             >
               <option value="">All practice areas</option>
               <option>Family Law</option>
@@ -83,11 +84,12 @@ export default function HeroSearch() {
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-5 py-2 text-sm font-bold text-white transition hover:bg-[#106a66]"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-5 py-2 text-sm font-bold text-white transition hover:bg-[#106a66] cursor-pointer"
         >
           Search <Search size={16} />
         </button>
       </form>
+      </div>
     </>
   );
 }
