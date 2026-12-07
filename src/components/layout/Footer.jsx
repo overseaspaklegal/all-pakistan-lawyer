@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Brand from "../brand/Brand";
 
 export default function Footer() {
@@ -13,16 +14,17 @@ export default function Footer() {
         <div>
           <h3 className="font-display text-sm font-bold">Explore</h3>
           <div className="mt-4 flex flex-col gap-3 text-sm text-slate-300">
-            <a href="#find-a-lawyer" className="hover:text-white">Find a lawyer</a>
-            <a href="#practice-areas" className="hover:text-white">Practice areas</a>
-            <a href="#how-it-works" className="hover:text-white">How it works</a>
+            <Link to="/find-lawyer" className="hover:text-white">Find a lawyer</Link>
+            <Link to="/lawyers-directory" className="hover:text-white">Lawyers directory</Link>
           </div>
         </div>
         <div>
           <h3 className="font-display text-sm font-bold">For professionals</h3>
           <div className="mt-4 flex flex-col gap-3 text-sm text-slate-300">
-            <a href="#for-lawyers" className="hover:text-white">Join the directory</a>
-            <a href="mailto:info@allpakistanlawyers.com" className="hover:text-white">Contact</a>
+          <Link to="/lawyer-login" className="hover:text-white">Lawyer login</Link>
+            <Link to="/for-lawyers" className="hover:text-white">For lawyers</Link>
+            <Link to="/for-lawyers" className="hover:text-white">Join the directory</Link>
+            <Link  to="/contact" className="hover:text-white">Contact us</Link>
           </div>
         </div>
       </div>

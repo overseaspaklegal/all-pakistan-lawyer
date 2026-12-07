@@ -14,7 +14,7 @@ export default function WhatsAppButton() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-[101] flex items-center gap-3 rounded-full bg-[#25D366] px-5 py-3 text-white shadow-xl transition hover:-translate-y-1 hover:bg-[#20BD5A]"
+        className="fixed bottom-6 right-6 z-[101] flex items-center gap-3 rounded-full bg-[#0a8537] px-5 py-3 text-white shadow-xl transition hover:-translate-y-1 hover:bg-[#2d503a]"
       >
         {isOpen ? <X size={24} /> : <MessageCircle size={25} />}
 

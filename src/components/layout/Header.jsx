@@ -5,10 +5,11 @@ import { toggleMobileMenu, setMobileMenuOpen } from "../../features/ui/uiSlice";
 import Brand from "../brand/Brand";
 
 const links = [
-  { label: "Find a Lawyer", href: "#find-a-lawyer" },
-  { label: "Practice Areas", href: "#practice-areas" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "For Lawyers", href: "#for-lawyers" }
+  { label: "Home", href: "/" },
+  { label: "Lawyers directory", href: "/lawyers-directory" },
+  { label: "Find a Lawyer", href: "/find-lawyer" },
+  { label: "For Lawyers", href: "/for-lawyers" },
+  { label: "Contact us", href: "/contact" }
 ];
 
 export default function Header() {
@@ -22,17 +23,26 @@ export default function Header() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
         <Brand />
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
-          {links.map((link) => (
-            <a key={link.label} href={link.href} className="text-sm font-semibold text-slate-600 transition hover:text-teal">
-              {link.label}
-            </a>
-          ))}
-        </nav>
+  {links.map((link) => (
+    <Link
+      key={link.label}
+      to={link.href}
+      onClick={() => {
+        if (link.href === "/") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }}
+      className="text-sm font-semibold text-slate-600 transition hover:text-teal"
+    >
+      {link.label}
+    </Link>
+  ))}
+</nav>
         <div className="hidden items-center gap-3 lg:flex">
           <Link to="/lawyer-login" className="px-3 py-2 text-sm font-bold text-ink hover:text-teal">Lawyer login</Link>
-          <a href="#find-a-lawyer" className="inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal">
+          {/* <a href="#find-a-lawyer" className="inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal">
             Find legal help <ArrowUpRight size={16} />
-          </a>
+          </a> */}
         </div>
         <button className="rounded-lg p-2 text-ink hover:bg-slate-100 lg:hidden" onClick={() => dispatch(toggleMobileMenu())} aria-label="Toggle navigation">
           {mobileMenuOpen ? <X /> : <Menu />}
