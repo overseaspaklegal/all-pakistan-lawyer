@@ -7,8 +7,7 @@ export default function WhatsAppButton() {
   const [isOpen, setIsOpen] = useState(false);
 
   // Replace with your actual WhatsApp Business number
-  const whatsappNumber = "00923287094320";
-
+const whatsappNumber = "15558717706";
   return (
     <>
       {/* Floating Button */}
