@@ -1,102 +1,202 @@
-
+import { useState } from "react";
 import { MessageCircle, X, Minus, Scale } from "lucide-react";
+import { supabase } from "../../lib/supabaseClient"; // Update path to your Supabase client
 
-export default function WhatsAppPanel({ onClose, whatsappNumber }) {
-  const message = "Mujhe lawyer ki zarorat hy.";
 
-  const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+export default function WhatsAppPanel({
+  onClose,
+  whatsappNumber,
+  cities = [],      // Pass your cities JSON array as prop
+  categories = [],  // Pass your categories JSON array as prop
+}) {
+  const [city, setCity] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [category, setCategory] = useState("");
+  const [loading, setLoading] = useState(false);
+  // Clean number: remove non-digits, replace leading 0 with 92
+  const formattedNumber = String(whatsappNumber)
+    .replace(/\D/g, "")
+    .replace(/^0/, "92");
+  const instructions = [
+    "Apna city select karein",
+    "Apna naam likhein",
+    "Apna WhatsApp number likhein",
+    "Apny case ki category select karein",
+    "Aur neechy button py click karein",
+  ];
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!city || !name.trim() || !phone.trim() || !category) return;
+
+    setLoading(true);
+    const cleanPhone = phone.replace(/\D/g, "");
+
+    try {
+      const { error } = await supabase.from("clients").insert([
+        {
+          city,
+          name: name.trim(),
+          phone: cleanPhone,
+          category,
+        },
+      ]);
+
+      if (error) {
+        console.error("Supabase insert error:", error.message);
+      }
+    } catch (err) {
+      console.error("Unexpected error:", err);
+    } finally {
+      setLoading(false);
+
+      // const message = `Mujhe lawyer ki zarorat hy.\nNaam: ${name.trim()}\nCity: ${city}\nCategory: ${category}`;
+      const message = `Assalam-o-Alaikum, mujhe apne matter mein qanooni mashwara darkar hai.\nNaam: ${name.trim()}\nCity: ${city}\nCategory: ${category}`;
+      const encodedText = encodeURIComponent(message);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const whatsappLink = isMobile
+        ? `https://api.whatsapp.com/send?phone=${formattedNumber}&text=${encodedText}`
+        : `https://web.whatsapp.com/send?phone=${formattedNumber}&text=${encodedText}`;
+
+      window.open(whatsappLink, "_blank", "noopener,noreferrer");
+    }
+  };
 
   return (
     <div className="fixed bottom-24 right-5 z-[100] w-[380px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200">
-
       {/* Header */}
-      <div className="flex items-center gap-3 bg-[#087F70] px-4 py-4 text-white">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
-          <Scale size={23} />
+      <div className="flex items-center gap-3 bg-[#087F70] px-4 py-3.5 text-white">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
+          <Scale size={20} />
         </div>
 
         <div className="flex-1">
-          <h3 className="text-sm font-bold">
-            APL Legal Assistance
-          </h3>
+          <h3 className="text-sm font-bold">APL Legal Assistance</h3>
           <p className="text-xs text-white/80">Online</p>
         </div>
 
-        <button onClick={onClose} aria-label="Minimize">
-          <Minus size={21} />
+        <button onClick={onClose} aria-city="Minimize">
+          <Minus size={20} />
         </button>
 
-        <button onClick={onClose} aria-label="Close">
-          <X size={21} />
+        <button onClick={onClose} aria-city="Close">
+          <X size={20} />
         </button>
       </div>
 
-      {/* Body */}
-      <div className="bg-[#F7F5EF] p-6">
-
-        <div className="mb-6 text-center">
-          <div className="mb-3 flex justify-center">
-            <MessageCircle size={34} className="text-[#16A34A]" />
+      {/* Body (scrollable on small screens so box height stays compact) */}
+      <div className="max-h-[75vh] overflow-y-auto bg-[#F7F5EF] p-4">
+        <div className="mb-3 text-center">
+          <div className="mb-1.5 flex justify-center">
+            <MessageCircle size={26} className="text-[#16A34A]" />
           </div>
 
-          <h3 className="text-xl font-bold text-[#087F70]">
+          <h3 className="text-lg font-bold text-[#087F70]">
             Hum se baat karein
           </h3>
 
-          <p className="mt-3 text-sm leading-7 text-slate-700">
-            WhatsApp par apna paigham bhej dein.
-            Hamara lawyer chand minutes mein aap se
-            rabta karega.
+          <p className="mt-1 text-s leading-5 text-slate-700">
+            <span className="font-bold text-[#087F70]">
+              Koi fees nahi, koi intezar nahi!
+            </span>{" "}
+            Bas neeche apni tafseelat darj karein,{" "}
+            <span className="font-semibold text-slate-900">
+              aur whatsapp kar dein!
+            </span>{" "}
+
           </p>
         </div>
 
         {/* Instructions */}
-        <div className="space-y-4 border-t border-slate-200 py-5">
+        {/* <div className="space-y-2 border-y border-slate-200 py-3">
+          {instructions.map((text, index) => (
+            <div key={index} className="flex items-center gap-2.5">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white">
+                {index + 1}
+              </span>
+              <p className="text-xs font-bold  text-slate-700">{text}</p>
+            </div>
+          ))}
+        </div> */}
 
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-500 text-sm font-bold text-white">
-              1
-            </span>
-            <p className="text-sm text-slate-700">
-              Neeche diye gaye button par click karein.
-            </p>
-          </div>
+        {/* 4 Form Fields */}
+        <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
+          {/* 1. City Dropdown */}
+          {/* 1. City Dropdown */}
+          <select
+            required
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#087F70]"
+          >
+            <option value="" disabled className="bg-white text-slate-800">
+              City select karein
+            </option>
+            {cities.map((item, idx) => {
+              const label = typeof item === "string" ? item : item.city;
+              return (
+                <option key={idx} value={label} className="bg-white text-slate-800">
+                  {label}
+                </option>
+              );
+            })}
+          </select>
 
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-500 text-sm font-bold text-white">
-              2
-            </span>
-            <p className="text-sm text-slate-700">
-              WhatsApp par yehi message send kar dein.
-            </p>
-          </div>
+          {/* 2. Name Input */}
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Apna naam likhein"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#087F70]"
+          />
 
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-500 text-sm font-bold text-white">
-              3
-            </span>
-            <p className="text-sm text-slate-700">
-              Related lawyer chand minutes mein aap se rabta karega.
-            </p>
-          </div>
+          {/* 3. Phone Number Input */}
+          <input
+            type="tel"
+            required
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="WhatsApp number (e.g. 03001234567)"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#087F70]"
+          />
 
-        </div>
+          {/* 4. Category Dropdown */}
+          <select
+            required
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#087F70]"
+          >
+            <option value="" disabled className="bg-white text-slate-400">
+              Case ki category select karein
+            </option>
+            {categories.map((item, idx) => {
+              const label = typeof item === "string" ? item : item.category;
+              return (
+                <option key={idx} value={label} className="bg-white text-slate-800">
+                  {label}
+                </option>
+              );
+            })}
+          </select>
 
-        {/* WhatsApp Button */}
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#16C767] px-4 py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#12B85B]"
-        >
-          <MessageCircle size={22} />
-          Open WhatsApp & Send
-        </a>
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-1 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#16C767] px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#12B85B] disabled:opacity-60"
+          >
+            <MessageCircle size={20} />
+            {loading ? "Saving..." : "Open WhatsApp & Send"}
+          </button>
+        </form>
 
-        <p className="mt-4 text-center text-xs text-slate-500">
+        <p className="mt-2.5 text-center text-[11px] text-slate-500">
           Free initial response
         </p>
-
       </div>
     </div>
   );
