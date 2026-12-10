@@ -1,11 +1,10 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setFilter, resetFilters } from '../../features/lawyers/lawyersSlice';
-
-const CITIES = ['Islamabad', 'Lahore', 'Karachi', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad'];
-const CATEGORIES = ['Civil Law', 'Criminal Law', 'Family Law', 'Corporate Law', 'Taxation Law', 'Property Law', 'Cyber Crime'];
-const COURTS = ['Supreme Court', 'High Court', 'Session Court', 'Civil Court', 'Banking Court'];
-const GENDERS = ['Male', 'Female'];
+import CITIES from '../../../public/jsonData/JudicialCities.json';
+import CATEGORIES from '../../../public/jsonData/PracticeAreas.json';
+import COURTS from '../../../public/jsonData/Courts.json';
+import GENDERS from '../../../public/jsonData/Genders.json';
 
 const LawyerFilters = () => {
   const dispatch = useDispatch();
@@ -24,6 +23,7 @@ const LawyerFilters = () => {
         <h3 className="font-display text-lg font-bold text-ink">Filter Lawyers</h3>
         {hasActiveFilters && (
           <button
+            type="button"
             onClick={() => dispatch(resetFilters())}
             className="text-xs font-semibold text-teal hover:text-ink underline"
           >
@@ -57,9 +57,9 @@ const LawyerFilters = () => {
           className="w-full px-3 py-2 text-sm text-ink bg-paper/60 border border-ink/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal"
         >
           <option value="">All Cities</option>
-          {CITIES.map((city) => (
-            <option key={city} value={city}>
-              {city}
+          {CITIES.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.city}
             </option>
           ))}
         </select>
@@ -76,9 +76,9 @@ const LawyerFilters = () => {
           className="w-full px-3 py-2 text-sm text-ink bg-paper/60 border border-ink/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal"
         >
           <option value="">All Categories</option>
-          {CATEGORIES.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
+          {CATEGORIES.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.category || item.name}
             </option>
           ))}
         </select>
@@ -100,19 +100,19 @@ const LawyerFilters = () => {
             />
             <span>All Courts</span>
           </label>
-          {COURTS.map((court) => (
+          {COURTS.map((item) => (
             <label
-              key={court}
+              key={item.value}
               className="flex items-center gap-2.5 text-sm text-ink cursor-pointer"
             >
               <input
                 type="radio"
                 name="court"
-                checked={filters.court === court}
-                onChange={() => handleChange('court', court)}
+                checked={filters.court === item.value}
+                onChange={() => handleChange('court', item.value)}
                 className="accent-teal"
               />
-              <span>{court}</span>
+              <span>{item.court}</span>
             </label>
           ))}
         </div>
@@ -135,18 +135,18 @@ const LawyerFilters = () => {
           >
             All
           </button>
-          {GENDERS.map((gender) => (
+          {GENDERS.map((item) => (
             <button
-              key={gender}
+              key={item.value}
               type="button"
-              onClick={() => handleChange('gender', gender)}
+              onClick={() => handleChange('gender', item.value)}
               className={`py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
-                filters.gender === gender
+                filters.gender === item.value
                   ? 'bg-teal text-white border-teal'
                   : 'bg-paper text-ink border-ink/15 hover:border-teal/50'
               }`}
             >
-              {gender}
+              {item.gender}
             </button>
           ))}
         </div>

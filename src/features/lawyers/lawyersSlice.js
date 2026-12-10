@@ -6,14 +6,25 @@ export const PAGE_SIZE = 10; // Change to 30 if you prefer 30 per page
 // 1. Fetch Lawyers with Server-Side Filters & Pagination
 export const fetchLawyers = createAsyncThunk(
   'lawyers/fetchLawyers',
-  async ({ filters = {}, page = 1, pageSize = PAGE_SIZE } = {}, { rejectWithValue }) => {
+  async (_, { getState, rejectWithValue }) => {
     try {
+      const state = getState().lawyers || {};
+      const filters = state.filters || {};
+      const page = Number.isFinite(Number(state.page)) && Number(state.page) > 0
+        ? Number(state.page)
+        : 1;
+      const pageSize = Number.isFinite(Number(state.pageSize)) && Number(state.pageSize) > 0
+        ? Number(state.pageSize)
+        : 12;
+
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
 
       let query = supabase
         .from('lawyers')
         .select('*', { count: 'exact' })
+        .eq('is_profile_complete', true)
+        .eq('status', 'active')
         .order('is_gold_member', { ascending: false })
         .order('created_at', { ascending: false })
         .range(from, to);
@@ -37,7 +48,11 @@ export const fetchLawyers = createAsyncThunk(
       const { data, count, error } = await query;
 
       if (error) throw error;
-      return { data, count, page, pageSize };
+
+      return {
+        data: data || [],
+        totalCount: count || 0,
+      };
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -149,14 +164,89 @@ export const addLawyer = createAsyncThunk(
   }
 );
 
+export const completeLawyerProfile = createAsyncThunk(
+  'lawyers/completeLawyerProfile',
+  async ({ lawyerData, imageFile }, { rejectWithValue }) => {
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error('Session expired. Please sign in again.');
+      }
+
+      let avatarUrl = lawyerData.avatar_url || null;
+
+      if (imageFile) {
+        const fileExt = imageFile.name.split('.').pop();
+        const filePath = `${user.id}/avatar-${Date.now()}.${fileExt}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('lawyer-avatars') // <-- Change to your bucket name if different (e.g. 'lawyer-avatars')
+          .upload(filePath, imageFile, { upsert: true });
+
+        if (uploadError) {
+          throw new Error(`Photo upload failed: ${uploadError.message}`);
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from('lawyer-avatars')
+          .getPublicUrl(filePath);
+
+        avatarUrl = publicUrlData?.publicUrl || avatarUrl;
+      }
+
+      const payload = {
+        user_id: user.id,
+        name: lawyerData.name.trim(),
+        whatsapp_number: lawyerData.whatsapp_number.trim(),
+        bio: lawyerData.bio.trim(),
+        gender: lawyerData.gender,
+        court_type: lawyerData.court_type,
+        bar_council: lawyerData.bar_council.trim(),
+        chamber_address: lawyerData.chamber_address.trim(),
+        practicing_since: Number(lawyerData.practicing_since),
+        total_experience_years: Number(lawyerData.total_experience_years),
+        cities: lawyerData.cities,
+        city: lawyerData.cities[0] || null,
+        categories: lawyerData.categories,
+        category: lawyerData.categories[0] || null,
+        languages: lawyerData.languages,
+        education: lawyerData.education,
+        qualifications: lawyerData.education
+          .map((ed) => ed.degree.trim())
+          .filter(Boolean)
+          .join(', '),
+        experience_history: lawyerData.experience_history,
+        avatar_url: avatarUrl,
+        is_profile_complete: true,
+        status: 'active',
+      };
+
+      const { data, error } = await supabase
+        .from('lawyers')
+        .upsert(payload, { onConflict: 'user_id' })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      return data;
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to save advocate profile.');
+    }
+  }
+);
+
 const initialState = {
   list: [],
   totalCount: 0,
-  page: 1,
-  pageSize: PAGE_SIZE,
   loading: false,
-  uploading: false,
   error: null,
+  page: 1,
+  pageSize: 12,
   filters: {
     city: '',
     category: '',
@@ -165,6 +255,8 @@ const initialState = {
     search: '',
   },
 };
+
+
 
 const lawyersSlice = createSlice({
   name: 'lawyers',
@@ -216,7 +308,19 @@ const lawyersSlice = createSlice({
       .addCase(addLawyer.fulfilled, (state, action) => {
         state.list.unshift(action.payload);
         state.totalCount += 1;
-      });
+      })
+      .addCase(completeLawyerProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(completeLawyerProfile.fulfilled, (state) => {
+        state.loading = false;
+        state.error = null;
+      })
+      .addCase(completeLawyerProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || 'Could not publish profile.';
+      })
   },
 });
 
