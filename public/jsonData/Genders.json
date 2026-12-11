@@ -1,4 +1,5 @@
+
 [
-  { "gender": "Male", "value": "male" },
-  { "gender": "Female", "value": "female" }
+  { "gender": "Male", "value": "Male" },
+  { "gender": "Female", "value": "Female" }
 ]

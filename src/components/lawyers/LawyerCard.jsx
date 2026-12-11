@@ -13,7 +13,6 @@ const LawyerCard = ({ lawyer }) => {
     is_trusted,
     avatar_url,
   } = lawyer;
-
   const formatWhatsAppUrl = (number) => {
     if (!number) return '#';
     const cleaned = number.replace(/\D/g, '');
@@ -86,7 +85,7 @@ const LawyerCard = ({ lawyer }) => {
 
         {/* View Profile Button (Brand Teal Outline) */}
         <Link
-          to={`/lawyers/${id}`}
+          to={`/lawyer/profile/${id}`}
           className="w-full py-2 px-4 text-center text-sm font-semibold text-teal border border-teal rounded-lg hover:bg-teal hover:text-white transition-colors duration-150"
         >
           View Profile

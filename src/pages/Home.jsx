@@ -1,6 +1,7 @@
 import { ArrowRight, BadgeCheck, Building2, FileText, Landmark, ShieldCheck, Users, BriefcaseBusiness, HeartHandshake, House, Gavel } from "lucide-react";
 import HeroSearch from "../components/home/HeroSearch";
 import SectionHeading from "../components/home/SectionHeading";
+import { Link } from "react-router-dom";
 
 const practices = [
   { name: "Family Law", detail: "Marriage, divorce, custody and family matters", icon: HeartHandshake },
@@ -102,7 +103,7 @@ export default function Home() {
             <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Are you a lawyer in Pakistan?</h2>
             <p className="mt-4 text-base leading-7 text-slate-600">Build your professional presence and help people discover your legal practice. Lawyer registration and profile management can be developed as a dedicated part of APL.</p>
           </div>
-          <a id="for-lawyers" href="mailto:info@allpakistanlawyers.com" className="mt-8 inline-flex shrink-0 items-center gap-2 rounded-lg bg-ink px-6 py-4 text-sm font-bold text-white transition hover:bg-teal lg:mt-0">Register your interest <ArrowRight size={16} /></a>
+          <Link id="for-lawyers" to="/signup" className="mt-8 inline-flex shrink-0 items-center gap-2 rounded-lg bg-ink px-6 py-4 text-sm font-bold text-white transition hover:bg-teal lg:mt-0">Register your interest <ArrowRight size={16} /></Link>
         </div>
       </section>
     </>

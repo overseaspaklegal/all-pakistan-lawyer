@@ -1,7 +1,8 @@
+
 [
-  { "court": "Supreme Court", "value": "supreme_court" },
-  { "court": "High Court", "value": "high_court" },
-  { "court": "Session Court", "value": "session_court" },
-  { "court": "Civil Court", "value": "civil_court" },
-  { "court": "Banking Court", "value": "banking_court" }
+  { "court": "Supreme Court", "value": "Supreme Court" },
+  { "court": "High Court", "value": "High Court" },
+  { "court": "Session Court", "value": "Session Court" },
+  { "court": "Civil Court", "value": "Civil Court" },
+  { "court": "Banking Court", "value": "Banking Court" }
 ]

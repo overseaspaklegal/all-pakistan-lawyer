@@ -1,0 +1,12 @@
+[
+  { "language": "Urdu", "value": "urdu" },
+  { "language": "English", "value": "english" },
+  { "language": "Punjabi", "value": "punjabi" },
+  { "language": "Sindhi", "value": "sindhi" },
+  { "language": "Pashto", "value": "pashto" },
+  { "language": "Saraiki", "value": "saraiki" },
+  { "language": "Balochi", "value": "balochi" },
+  { "language": "Hindko", "value": "hindko" },
+  { "language": "Kashmiri", "value": "kashmiri" },
+  { "language": "Other", "value": "other" }
+]

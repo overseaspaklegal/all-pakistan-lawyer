@@ -24,7 +24,7 @@ export default function Footer() {
           <div className="mt-4 flex flex-col gap-3 text-sm text-slate-300">
           <Link to="/lawyer-login" className="hover:text-white">Lawyer login</Link>
             <Link to="/for-lawyers" className="hover:text-white">For lawyers</Link>
-            <Link to="/for-lawyers" className="hover:text-white">Join the directory</Link>
+            <Link to="/signup" className="hover:text-white">Join the directory</Link>
             <Link  to="/contact" className="hover:text-white">Contact us</Link>
           </div>
         </div>
