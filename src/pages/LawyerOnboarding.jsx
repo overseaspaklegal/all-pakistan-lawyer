@@ -1,98 +1,74 @@
-import React, { useEffect, useRef, useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
 import { useNavigate } from "react-router-dom";
-
 import { supabase } from "../lib/supabaseClient";
-
 import { completeLawyerProfile } from "../features/lawyers/lawyersSlice";
-
 import { fetchCurrentSession } from "../features/auth/authSlice";
-
 import PAKISTAN_CITIES from "../../public/jsonData/JudicialCities.json";
-
 import COURT_LEVELS from "../../public/jsonData/Courts.json";
-
 import LEGAL_CATEGORIES from "../../public/jsonData/PracticeAreas.json";
-
 import GENDER_OPTIONS from "../../public/jsonData/Genders.json";
-
 import LANGUAGE_OPTIONS from "../../public/jsonData/Language.json";
-
 const MAX_CITIES = 3;
-
 const MAX_CATEGORIES = 5;
-
 const CURRENT_YEAR = new Date().getFullYear();
-
 export default function LawyerOnboardingPage() {
   const dispatch = useDispatch();
-
   const navigate = useNavigate();
-
   const topRef = useRef(null);
-
   const {
     user,
     hasLawyerProfile,
     loading: authLoading,
   } = useSelector((state) => state.auth);
-
   const { loading: saving, error: saveError } = useSelector(
     (state) => state.lawyers,
   );
-
   const [form, setForm] = useState({
+    id: "",
     name: "",
-
     whatsapp_number: "",
-
     bio: "",
-
     gender: "",
-
     court_type: "",
-
     bar_council: "",
-
+    license_number: "",
+    cnic_front_path: "",
+    cnic_back_path: "",
+    bar_license_front_path: "",
+    bar_license_back_path: "",
     chamber_address: "",
-
     practicing_since: "",
-
     total_experience_years: "",
-
     cities: [],
-
     categories: [],
-
     languages: [],
-
     education: [{ degree: "", institution: "", year: "" }],
-
     experience_history: [{ court: "", years: "", role: "" }],
-
     avatar_url: "",
   });
+  const isProfileUpdate = Boolean(form.id);
 
   const [imageFile, setImageFile] = useState(null);
+  const [documentFiles, setDocumentFiles] = useState({
+    cnic_front: null,
+    cnic_back: null,
+    bar_license_front: null,
+    bar_license_back: null,
+  });
 
   const [imagePreview, setImagePreview] = useState("");
-
   const [formError, setFormError] = useState("");
-
   const [loadingRow, setLoadingRow] = useState(true);
 
   useEffect(() => {
     if (authLoading) return;
-
     if (!user) {
       navigate("/signin", { replace: true });
       return;
     }
-
     if (hasLawyerProfile) {
-      navigate("/lawyer/dashboard", { replace: true });
+      navigate("/lawyer/onboarding", { replace: true });
     }
   }, [authLoading, user, hasLawyerProfile, navigate]);
 
@@ -100,13 +76,11 @@ export default function LawyerOnboardingPage() {
     let active = true;
     const toStoredValue = (item) =>
       typeof item === "string" ? item : (item?.value ?? "");
-
     async function loadExistingDraft() {
       if (!user) {
         setLoadingRow(false);
         return;
       }
-
       setLoadingRow(true);
       try {
         const { data: existingRow, error } = await supabase
@@ -114,28 +88,40 @@ export default function LawyerOnboardingPage() {
           .select("*")
           .eq("user_id", user.id)
           .maybeSingle();
-
+        const { data: existingDocuments, error: documentsError } =
+          await supabase
+            .from("lawyer_documents")
+            .select("document_type, file_path")
+            .eq("lawyer_id", existingRow.id);
+        if (documentsError) throw documentsError;
+        const documentPaths = Object.fromEntries(
+          (existingDocuments || []).map((doc) => [
+            `${doc.document_type}_path`,
+            doc.file_path,
+          ]),
+        );
         if (error) throw error;
         if (!active) return;
-
         const meta = user.user_metadata || {};
         const existingAvatar = existingRow?.avatar_url || "";
         const educationRows = Array.isArray(existingRow?.education)
           ? existingRow.education.filter(Boolean).map((item) => ({
-              degree: item.degree || "",
-              institution: item.institution || "",
-              year: item.year == null ? "" : String(item.year),
-            }))
+            degree: item.degree || "",
+            institution: item.institution || "",
+            year: item.year == null ? "" : String(item.year),
+          }))
           : [];
         const experienceRows = Array.isArray(existingRow?.experience_history)
           ? existingRow.experience_history.filter(Boolean).map((item) => ({
-              court: toStoredValue(item.court),
-              years: item.years == null ? "" : String(item.years),
-              role: item.role || "",
-            }))
+            court: toStoredValue(item.court),
+            years: item.years == null ? "" : String(item.years),
+            role: item.role || "",
+          }))
           : [];
 
         setForm({
+          id: existingRow?.id || "",
+          apl_id: existingRow?.apl_id || "",
           name: existingRow?.name || meta.full_name || "",
           whatsapp_number:
             existingRow?.whatsapp_number || meta.whatsapp_number || "",
@@ -149,20 +135,20 @@ export default function LawyerOnboardingPage() {
             : "",
           total_experience_years:
             existingRow?.total_experience_years !== null &&
-            existingRow?.total_experience_years !== undefined
+              existingRow?.total_experience_years !== undefined
               ? String(existingRow.total_experience_years)
               : "",
           cities: Array.isArray(existingRow?.cities)
             ? existingRow.cities
-                .map(toStoredValue)
-                .filter(Boolean)
-                .slice(0, MAX_CITIES)
+              .map(toStoredValue)
+              .filter(Boolean)
+              .slice(0, MAX_CITIES)
             : [],
           categories: Array.isArray(existingRow?.categories)
             ? existingRow.categories
-                .map(toStoredValue)
-                .filter(Boolean)
-                .slice(0, MAX_CATEGORIES)
+              .map(toStoredValue)
+              .filter(Boolean)
+              .slice(0, MAX_CATEGORIES)
             : [],
           languages: Array.isArray(existingRow?.languages)
             ? existingRow.languages.map(toStoredValue).filter(Boolean)
@@ -174,6 +160,8 @@ export default function LawyerOnboardingPage() {
             ? experienceRows
             : [{ court: "", years: "", role: "" }],
           avatar_url: existingAvatar,
+          license_number: existingRow?.license_number || "",
+          
         });
 
         setImagePreview(existingAvatar);
@@ -189,7 +177,6 @@ export default function LawyerOnboardingPage() {
         if (active) setLoadingRow(false);
       }
     }
-
     loadExistingDraft();
     return () => {
       active = false;
@@ -204,10 +191,8 @@ export default function LawyerOnboardingPage() {
 
   const scrollToTopError = (msg) => {
     setFormError(msg);
-
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -254,14 +239,12 @@ export default function LawyerOnboardingPage() {
 
     setForm((prev) => ({
       ...prev,
-
       [field]: prev[field].filter((item) => item !== value),
     }));
   };
 
   const toggleLanguage = (lang) => {
     setFormError("");
-
     setForm((prev) => {
       const exists = prev.languages.includes(lang);
 
@@ -356,6 +339,24 @@ export default function LawyerOnboardingPage() {
   };
 
   const validateAllMandatory = () => {
+    if (!form.license_number.trim()) {
+      return "Bar Council License Number is required.";
+    }
+
+    const documentKeys = [
+      "cnic_front",
+      "cnic_back",
+      "bar_license_front",
+      "bar_license_back",
+    ];
+
+    if (!isProfileUpdate) {
+  for (const key of documentKeys) {
+    if (!documentFiles[key] && !form[`${key}_path`]) {
+      return `Please upload ${key.replaceAll("_", " ")}.`;
+    }
+  }
+}
     if (!imageFile && !form.avatar_url)
       return "Please upload a professional profile photo.";
     if (!form.name.trim()) return "Full name is required.";
@@ -461,8 +462,8 @@ export default function LawyerOnboardingPage() {
     const result = await dispatch(
       completeLawyerProfile({
         lawyerData: form,
-
         imageFile,
+        documentFiles: isProfileUpdate ? {} : documentFiles,
       }),
     );
 
@@ -488,6 +489,34 @@ export default function LawyerOnboardingPage() {
       </div>
     );
   }
+
+  const handleDocumentChange = (key, file) => {
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      scrollToTopError("Only JPG, PNG, WebP and PDF files are allowed.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      scrollToTopError("Each document must be 5 MB or smaller.");
+      return;
+    }
+
+    setFormError("");
+
+    setDocumentFiles((prev) => ({
+      ...prev,
+      [key]: file,
+    }));
+  };
 
   return (
     <div
@@ -864,7 +893,24 @@ export default function LawyerOnboardingPage() {
                   ))}
                 </select>
               </div>
+              <div>
+                <label className="block text-sm font-semibold mb-1.5">
+                  Bar Council License Number *
+                </label>
 
+                <input
+                  type="text"
+                  value={form.license_number}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      license_number: e.target.value,
+                    }))
+                  }
+                  placeholder="Enter your license number"
+                  className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0f766e]"
+                />
+              </div>
               <div>
                 <label className="block text-sm font-semibold mb-1.5">
                   Bar Council / Association{" "}
@@ -964,11 +1010,10 @@ export default function LawyerOnboardingPage() {
                       type="button"
                       key={lang.value}
                       onClick={() => toggleLanguage(lang.value)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                        active
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${active
                           ? "bg-[#142129] text-white border-[#142129]"
                           : "bg-[#f7f4ed] text-[#142129] border-[#dcd5c7] hover:border-[#142129]"
-                      }`}
+                        }`}
                     >
                       {lang.language}
                     </button>
@@ -977,7 +1022,57 @@ export default function LawyerOnboardingPage() {
               </div>
             </div>
           </section>
+{!isProfileUpdate && (
+          <section className="space-y-5">
+            <div className="border-b border-[#ece7dc] pb-2">
+              <h2 className="text-base font-bold uppercase tracking-wider text-[#0f766e]">
+                4. Identity & Bar License Verification
+              </h2>
+              <p className="text-xs text-[#5c6b73] mt-1">
+                Upload clear copies of your CNIC and Bar Council License.
+              </p>
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                { key: "cnic_front", label: "CNIC Front" },
+                { key: "cnic_back", label: "CNIC Back" },
+                { key: "bar_license_front", label: "Bar License Front" },
+                { key: "bar_license_back", label: "Bar License Back" },
+              ].map((doc) => (
+                <div
+                  key={doc.key}
+                  className="p-5 rounded-2xl bg-[#faf8f3] border border-[#e6dfd1]"
+                >
+                  <label className="block text-sm font-bold mb-2">
+                    {doc.label} <span className="text-red-600">*</span>
+                  </label>
+
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={(e) =>
+                      handleDocumentChange(doc.key, e.target.files?.[0])
+                    }
+                    className="w-full text-xs cursor-pointer"
+                  />
+
+                  <p className="text-xs text-[#0f766e] mt-2 ">
+                    {documentFiles[doc.key]?.name ||
+                      (form[`${doc.key}_path`]
+                        ? "Previously uploaded document saved"
+                        : "No document selected")}
+                  </p>
+
+                  <p className="text-xs text-[#6d7c85] mt-1 ">
+                    JPG, PNG, WebP or PDF · Maximum 5 MB
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+)}
           {/* SECTION 4: MULTIPLE COURT EXPERIENCE */}
 
           <section className="space-y-4">

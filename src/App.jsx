@@ -19,9 +19,7 @@ export default function App() {
         <Route path="/lawyer-login" element={<SignInPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/lawyer/onboarding" element={<LawyerOnboarding />} />
-        {/* <Route path="/lawyer/profile" element={<LawyerProfilePage />} /> */}
         <Route path="/lawyer/profile/:id" element={<LawyerProfilePage />} />
-        {/* Add future pages here, one route at a time. */}
         <Route path="*" element={<NotFound />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       </Route>

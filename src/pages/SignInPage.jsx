@@ -113,7 +113,7 @@ const [validationError, setValidationError] = useState("");
   );
   if (signInLawyer.fulfilled.match(result)) {
     if (result.payload.hasLawyerProfile) {
-      navigate("/lawyers-directory", { replace: true });
+      navigate("/", { replace: true });
     } else {
       navigate("/lawyer/onboarding", { replace: true });
     }

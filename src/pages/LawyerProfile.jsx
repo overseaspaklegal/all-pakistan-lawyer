@@ -5,34 +5,36 @@ import CATEGORIES from '../../public/jsonData/PracticeAreas.json';
 import CITIES from '../../public/jsonData/JudicialCities.json';
 import GENDERS from '../../public/jsonData/Genders.json';
 import { getLawyerById } from '../services/lawyerService';
+import { useSelector } from 'react-redux';
 
 export default function LawyerProfilePage() {
-  let isOwnProfile = false
+  const { hasLawyerProfile } = useSelector(state => state.auth)
+  
   const [lawyer, setLawyer] = useState()
   const params = useParams()
-  const {id }= params
+  const { id } = params
 
-const fetchLawyer = async () => {
-  try {
-    const data = await getLawyerById(id);
-    setLawyer(data);
-  } catch (error) {
-    console.error(error);
-  }
-};
+  const fetchLawyer = async () => {
+    try {
+      const data = await getLawyerById(id);
+      setLawyer(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-useEffect(() => {
-  if (id) {
-    fetchLawyer();
-  }
-}, [id]);
+  useEffect(() => {
+    if (id) {
+      fetchLawyer();
+    }
+  }, [id]);
 
   const getLabel = (options = [], value) => {
     return options.find(item => item.value === value)?.label || value || '';
   };
-  const displayName =  lawyer?.full_name || lawyer?.display_name || 'Advocate';
+  const displayName = lawyer?.full_name || lawyer?.display_name || 'Advocate';
   const isVerified =
-    lawyer?.is_verified === true
+    lawyer?.is_trusted === true
 
   if (!lawyer) {
     return (
@@ -43,7 +45,7 @@ useEffect(() => {
             This profile may be under verification or unavailable.
           </p>
           <Link
-            to="/lawyers"
+            to="/lawyers-directory"
             className="mt-5 inline-flex items-center justify-center rounded-xl bg-[#0f766e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0d655e] transition"
           >
             Browse Verified Advocates
@@ -53,25 +55,26 @@ useEffect(() => {
     );
   }
 
-    const {
-      name,
-      avatar_url,
-      court_type,
-      gender,
-      cities = [],
-      categories = [],
-      experience_years,
-      bar_council_number,
-      bar_association,
-      education,
-      languages = [],
-      bio,
-      office_address,
-      whatsapp_number,
-      consultation_fee = 1000,
-      is_gold_member,
-      status,
-    } = lawyer;
+  const {
+    name,
+    avatar_url,
+    court_type,
+    gender,
+    cities = [],
+    categories = [],
+    experience_years,
+    experience_history,
+    license_number,
+    bar_association,
+    education,
+    languages = [],
+    bio,
+    chamber_address,
+    whatsapp_number,
+    consultation_fee = 1000,
+    is_gold_member,
+    status,
+  } = lawyer;
 
   const initials = (name || 'A')
     .split(' ')
@@ -104,7 +107,7 @@ useEffect(() => {
     },
     {
       label: 'Bar License',
-      value: bar_council_number || 'Bar Verified',
+      value: 'Bar Verified',
     },
     {
       label: 'Jurisdictions',
@@ -125,8 +128,8 @@ useEffect(() => {
               Home
             </Link>
             <span>/</span>
-            <Link to="/lawyers" className="hover:text-[#0f766e] transition">
-              Advocates
+            <Link to="/lawyers-directory" className="hover:text-[#0f766e] transition">
+              Lawyers Directory
             </Link>
             <span>/</span>
             <span className="truncate max-w-[180px] sm:max-w-xs font-semibold text-[#142129]">
@@ -134,7 +137,7 @@ useEffect(() => {
             </span>
           </nav>
 
-          {isOwnProfile && (
+          {hasLawyerProfile && (
             <Link
               to="/lawyer/onboarding"
               className="inline-flex items-center gap-2 rounded-xl border border-[#142129]/15 bg-white px-4 py-2 text-xs font-semibold text-[#142129] shadow-sm hover:border-[#0f766e] hover:text-[#0f766e] transition sm:text-sm"
@@ -181,7 +184,7 @@ useEffect(() => {
                     {avatar_url ? (
                       <img
                         src={avatar_url}
-                        alt={displayName}
+                        alt={name}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -196,7 +199,7 @@ useEffect(() => {
                 <div className="mt-4 w-full min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
                     <h1 className="text-2xl font-extrabold tracking-tight text-[#142129] sm:text-3xl">
-                      {displayName}
+                      {name}
                     </h1>
 
                     {isVerified && (
@@ -221,7 +224,7 @@ useEffect(() => {
 
                   {/* Distinct Court & Bar Association Line */}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#142129] px-3 py-1.5 text-xs font-bold text-[#f7f4ed] sm:text-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f766e] px-3 py-1.5 text-xs font-bold text-[#f7f4ed] sm:text-sm">
                       <svg
                         className="h-4 w-4 shrink-0 text-[#b47b00]"
                         fill="none"
@@ -251,7 +254,7 @@ useEffect(() => {
                       {categories.map((catSlug) => (
                         <span
                           key={catSlug}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#142129] bg-[#142129] px-3 py-1.5 text-xs font-semibold tracking-wide text-[#f7f4ed] shadow-2xs transition hover:border-[#0f766e] hover:bg-[#0f766e]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#142129] bg-[#305064] px-3 py-1.5 text-xs font-semibold tracking-wide text-[#f7f4ed] shadow-2xs transition hover:border-[#0f766e] hover:bg-[#0f766e]"
                         >
                           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#b47b00]" />
                           {getLabel(CATEGORIES, catSlug)}
@@ -276,7 +279,7 @@ useEffect(() => {
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[#142129]/60">
                         {item.label}
                       </p>
-                      <p className="mt-1 truncate text-sm font-extrabold text-[#142129] sm:text-[15px]">
+                      <p className="mt-1 truncate text-sm font-bold text-[#142129] text-[11px]">
                         {item.value}
                       </p>
                     </div>
@@ -349,7 +352,9 @@ useEffect(() => {
                     Bar Enrollment / License No.
                   </dt>
                   <dd className="mt-1 text-sm font-bold text-[#142129]">
-                    {bar_council_number || 'Verified with Bar Council'}
+                    {hasLawyerProfile
+                      ? lawyer.license_number || "Not provided"
+                      : "Verified with Bar Council"}
                   </dd>
                 </div>
 
@@ -361,6 +366,8 @@ useEffect(() => {
                     {getLabel(COURTS, court_type) || 'High Court & Subordinate Courts'}
                   </dd>
                 </div>
+
+                {/* #EDUCATION */}
 
                 {Array.isArray(education) && education.length > 0 && (
                   <div className="rounded-xl border border-[#142129]/8 bg-[#f7f4ed]/50 p-4 sm:col-span-2">
@@ -417,6 +424,63 @@ useEffect(() => {
                   </div>
                 )}
 
+                {/* #EXPERIENCE */}
+
+                {Array.isArray(experience_history) && experience_history.length > 0 && (
+                  <div className="rounded-xl border border-[#142129]/8 bg-[#f7f4ed]/50 p-4 sm:col-span-2">
+                    <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#142129]/60">
+                      <svg
+                        className="h-4 w-4 text-[#b47b00]"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"
+                        />
+                      </svg>
+                      <span>Professional Experience</span>
+                    </dt>
+
+                    <dd className="mt-3 space-y-2.5">
+                      {experience_history.map((exp, index) => {
+                        const role = exp?.role;
+                        const court = exp?.court;
+                        const years = exp?.years;
+
+                        return (
+                          <div
+                            key={`${role}-${index}`}
+                            className="flex flex-col justify-between gap-2 rounded-xl border border-[#142129]/10 bg-white px-4 py-3 shadow-2xs sm:flex-row sm:items-center"
+                          >
+                            <div className="min-w-0">
+                              {role && (
+                                <p className="text-sm font-bold text-[#142129]">
+                                  {role}
+                                </p>
+                              )}
+
+                              {court && (
+                                <p className="mt-0.5 text-xs font-medium text-[#142129]/70">
+                                  {court}
+                                </p>
+                              )}
+                            </div>
+
+                            {years && (
+                              <span className="inline-flex w-fit shrink-0 items-center rounded-lg border border-[#0f766e]/20 bg-[#0f766e]/10 px-2.5 py-1 text-xs font-bold text-[#0f766e]">
+                                {years} {Number(years) === 1 ? "Year" : "Years"}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </dd>
+                  </div>
+                )}
                 {languages && (
                   <div className="rounded-xl border border-[#142129]/8 bg-[#f7f4ed]/50 p-3.5">
                     <dt className="text-xs font-semibold uppercase tracking-wider text-[#142129]/55">
@@ -431,13 +495,25 @@ useEffect(() => {
                   </div>
                 )}
 
-                {office_address && (
+                {gender && (
+                  <div className="rounded-xl border border-[#142129]/8 bg-[#f7f4ed]/50 p-3.5">
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#142129]/55">
+                      Gender
+                    </dt>
+                    <dd className="mt-1 text-sm font-bold text-[#142129]">
+
+                      {gender}
+                    </dd>
+                  </div>
+                )}
+
+                {chamber_address && (
                   <div className="rounded-xl border border-[#142129]/8 bg-[#f7f4ed]/50 p-3.5 sm:col-span-2">
                     <dt className="text-xs font-semibold uppercase tracking-wider text-[#142129]/55">
                       Chambers / Office Address
                     </dt>
                     <dd className="mt-1 text-sm font-semibold text-[#142129]">
-                      {office_address}
+                      {chamber_address}
                     </dd>
                   </div>
                 )}

@@ -3,6 +3,27 @@ import { supabase } from '../../lib/supabaseClient'; // <-- Adjust path to your 
 
 export const PAGE_SIZE = 10; // Change to 30 if you prefer 30 per page
 
+const generateAplId = async () => {
+  let aplId;
+  let exists = true;
+
+  while (exists) {
+    const random = Math.floor(1000 + Math.random() * 9000);
+    aplId = `APL_${random}`;
+
+    const { data, error } = await supabase
+      .from('lawyers')
+      .select('id')
+      .eq('apl_id', aplId)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    exists = !!data;
+  }
+
+  return aplId;
+};
 // 1. Fetch Lawyers with Server-Side Filters & Pagination
 export const fetchLawyers = createAsyncThunk(
   'lawyers/fetchLawyers',
@@ -166,7 +187,10 @@ export const addLawyer = createAsyncThunk(
 
 export const completeLawyerProfile = createAsyncThunk(
   'lawyers/completeLawyerProfile',
-  async ({ lawyerData, imageFile }, { rejectWithValue }) => {
+  async (
+    { lawyerData, imageFile, documentFiles = {} },
+    { rejectWithValue }
+  ) => {
     try {
       const {
         data: { user },
@@ -177,35 +201,96 @@ export const completeLawyerProfile = createAsyncThunk(
         throw new Error('Session expired. Please sign in again.');
       }
 
+      const documentKeys = [
+        'cnic_front',
+        'cnic_back',
+        'bar_license_front',
+        'bar_license_back',
+      ];
+
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'application/pdf',
+      ];
+
+      const documentPaths = {};
+      const isProfileUpdate = Boolean(lawyerData.id);
+      // Preserve previously uploaded documents
+      if (!isProfileUpdate) {
+        for (const key of documentKeys) {
+          // Tumhara existing document upload code
+
+          for (const key of documentKeys) {
+            const existingPath = lawyerData[`${key}_path`];
+            const file = documentFiles[key];
+
+            if (!file && !existingPath) {
+              throw new Error(`${key.replaceAll('_', ' ')} is required.`);
+            }
+
+            if (file) {
+              if (!allowedTypes.includes(file.type)) {
+                throw new Error('Only JPG, PNG, WebP and PDF are allowed.');
+              }
+
+              if (file.size > 5 * 1024 * 1024) {
+                throw new Error('Each document must be 5MB or smaller.');
+              }
+
+              const extension = file.name.split('.').pop().toLowerCase();
+              const path = `${user.id}/${key}-${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+
+              const { error } = await supabase.storage
+                .from('lawyer-documents')
+                .upload(path, file, {
+                  upsert: false,
+                  contentType: file.type,
+                });
+
+              if (error) throw new Error(`${key} upload failed: ${error.message}`);
+
+              documentPaths[`${key}_path`] = path;
+            } else {
+              documentPaths[`${key}_path`] = existingPath;
+            }
+          }
+        }
+      }
+      if (!lawyerData.license_number?.trim()) {
+        throw new Error('License number is required.');
+      }
+
       let avatarUrl = lawyerData.avatar_url || null;
 
       if (imageFile) {
-        const fileExt = imageFile.name.split('.').pop();
-        const filePath = `${user.id}/avatar-${Date.now()}.${fileExt}`;
+        const ext = imageFile.name.split('.').pop();
+        const path = `${user.id}/avatar-${Date.now()}.${ext}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('lawyer-avatars') // <-- Change to your bucket name if different (e.g. 'lawyer-avatars')
-          .upload(filePath, imageFile, { upsert: true });
-
-        if (uploadError) {
-          throw new Error(`Photo upload failed: ${uploadError.message}`);
-        }
-
-        const { data: publicUrlData } = supabase.storage
+        const { error } = await supabase.storage
           .from('lawyer-avatars')
-          .getPublicUrl(filePath);
+          .upload(path, imageFile, { upsert: true });
 
-        avatarUrl = publicUrlData?.publicUrl || avatarUrl;
+        if (error) throw new Error(`Photo upload failed: ${error.message}`);
+
+        const { data } = supabase.storage
+          .from('lawyer-avatars')
+          .getPublicUrl(path);
+
+        avatarUrl = data.publicUrl;
       }
-
+      const apl_id = lawyerData.apl_id || await generateAplId();
       const payload = {
         user_id: user.id,
+        apl_id,
         name: lawyerData.name.trim(),
         whatsapp_number: lawyerData.whatsapp_number.trim(),
         bio: lawyerData.bio.trim(),
         gender: lawyerData.gender,
         court_type: lawyerData.court_type,
         bar_council: lawyerData.bar_council.trim(),
+        license_number: lawyerData.license_number.trim(),
         chamber_address: lawyerData.chamber_address.trim(),
         practicing_since: Number(lawyerData.practicing_since),
         total_experience_years: Number(lawyerData.total_experience_years),
@@ -216,13 +301,14 @@ export const completeLawyerProfile = createAsyncThunk(
         languages: lawyerData.languages,
         education: lawyerData.education,
         qualifications: lawyerData.education
-          .map((ed) => ed.degree.trim())
+          .map(ed => ed.degree.trim())
           .filter(Boolean)
           .join(', '),
         experience_history: lawyerData.experience_history,
         avatar_url: avatarUrl,
+
         is_profile_complete: true,
-        status: 'active',
+        status: 'inactive',
       };
 
       const { data, error } = await supabase
@@ -232,13 +318,34 @@ export const completeLawyerProfile = createAsyncThunk(
         .single();
 
       if (error) throw error;
+      // Save document paths in lawyer_documents table
+
+      if (!isProfileUpdate) {
+        const documents = documentKeys.map(key => ({
+          lawyer_id: data.id,
+          document_type: key,
+          file_path: documentPaths[`${key}_path`],
+        }));
+
+        const { error: documentError } = await supabase
+          .from('lawyer_documents')
+          .upsert(documents, {
+            onConflict: 'lawyer_id,document_type',
+          });
+
+        if (documentError) throw documentError;
+      }
 
       return data;
     } catch (error) {
-      return rejectWithValue(error.message || 'Failed to save advocate profile.');
+      return rejectWithValue(
+        error.message || 'Failed to save advocate profile.'
+      );
     }
   }
 );
+
+
 
 const initialState = {
   list: [],
