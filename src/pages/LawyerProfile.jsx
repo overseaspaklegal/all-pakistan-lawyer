@@ -68,18 +68,16 @@ const isProfileOwner = Boolean(
     categories = [],
     experience_years,
     experience_history,
-    license_number,
     bar_association,
     education,
     languages = [],
     bio,
-    chamber_address,
-    whatsapp_number,
-    consultation_fee = 1000,
+    chamber_address, 
     is_gold_member,
-    status,
+    apl_id,
   } = lawyer;
-
+ const whatsapp_number = import.meta.env.VITE_WHATSAPP_NUMBER
+ const consultation_fee = import.meta.env.VITE_CUNSULTATION_FEE
   const initials = (name || 'A')
     .split(' ')
     .map((n) => n[0])
@@ -94,7 +92,7 @@ const isProfileOwner = Boolean(
     : cleanPhone;
 
   const waMessage = encodeURIComponent(
-    `Assalam-o-Alaikum Advocate ${name}, I found your verified profile on the Legal Directory and would like to book a PKR ${consultation_fee} WhatsApp consultation.`
+    `Assalam-o-Alaikum Advocate ${name}, I found your profile on the Legal Directory and would like to book a WhatsApp consultation. \n ${apl_id}`
   );
   const whatsappLink = formattedWaNumber
     ? `https://wa.me/${formattedWaNumber}?text=${waMessage}`

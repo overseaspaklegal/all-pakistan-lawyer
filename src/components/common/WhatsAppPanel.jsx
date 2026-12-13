@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { MessageCircle, X, Minus, Scale } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MessageCircle, X, Minus, Scale, CheckCircle2 } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient"; // Update path to your Supabase client
 
+const AUTO_CLOSE_MS = 10000;
 
 export default function WhatsAppPanel({
   onClose,
@@ -14,10 +15,13 @@ export default function WhatsAppPanel({
   const [phone, setPhone] = useState("");
   const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(false);
+  const [submittedOpen, setSubmittedOpen] = useState(false);
+
   // Clean number: remove non-digits, replace leading 0 with 92
   const formattedNumber = String(whatsappNumber)
     .replace(/\D/g, "")
     .replace(/^0/, "92");
+
   const instructions = [
     "Apna city select karein",
     "Apna naam likhein",
@@ -26,9 +30,28 @@ export default function WhatsAppPanel({
     "Aur neechy button py click karein",
   ];
 
+  const resetAndCloseAll = () => {
+    setSubmittedOpen(false);
+    setCity("");
+    setName("");
+    setPhone("");
+    setCategory("");
+    onClose?.();
+  };
+
+  useEffect(() => {
+    if (!submittedOpen) return;
+
+    const timer = setTimeout(() => {
+      resetAndCloseAll();
+    }, AUTO_CLOSE_MS);
+
+    return () => clearTimeout(timer);
+  }, [submittedOpen]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!city || !name.trim() || !phone.trim() || !category) return;
+    if (!city || !name.trim() || !phone.trim() || !category || loading) return;
 
     setLoading(true);
     const cleanPhone = phone.replace(/\D/g, "");
@@ -50,16 +73,7 @@ export default function WhatsAppPanel({
       console.error("Unexpected error:", err);
     } finally {
       setLoading(false);
-
-      // const message = `Mujhe lawyer ki zarorat hy.\nNaam: ${name.trim()}\nCity: ${city}\nCategory: ${category}`;
-      const message = `Assalam-o-Alaikum, mujhe apne matter mein qanooni mashwara darkar hai.\nNaam: ${name.trim()}\nCity: ${city}\nCategory: ${category}`;
-      const encodedText = encodeURIComponent(message);
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      const whatsappLink = isMobile
-        ? `https://api.whatsapp.com/send?phone=${formattedNumber}&text=${encodedText}`
-        : `https://web.whatsapp.com/send?phone=${formattedNumber}&text=${encodedText}`;
-
-      window.open(whatsappLink, "_blank", "noopener,noreferrer");
+      setSubmittedOpen(true);
     }
   };
 
@@ -76,17 +90,17 @@ export default function WhatsAppPanel({
           <p className="text-xs text-white/80">Online</p>
         </div>
 
-        <button onClick={onClose} aria-city="Minimize">
+        <button onClick={onClose} aria-city="Minimize" className="cursor-pointer">
           <Minus size={20} />
         </button>
 
-        <button onClick={onClose} aria-city="Close">
+        <button onClick={resetAndCloseAll} aria-city="Close" className="cursor-pointer">
           <X size={20} />
         </button>
       </div>
 
       {/* Body (scrollable on small screens so box height stays compact) */}
-      <div className="max-h-[75vh] overflow-y-auto bg-[#F7F5EF] p-4">
+      <div className="relative max-h-[75vh] overflow-y-auto bg-[#F7F5EF] p-4">
         <div className="mb-3 text-center">
           <div className="mb-1.5 flex justify-center">
             <MessageCircle size={26} className="text-[#16A34A]" />
@@ -104,25 +118,11 @@ export default function WhatsAppPanel({
             <span className="font-semibold text-slate-900">
               aur whatsapp kar dein!
             </span>{" "}
-
           </p>
         </div>
 
-        {/* Instructions */}
-        {/* <div className="space-y-2 border-y border-slate-200 py-3">
-          {instructions.map((text, index) => (
-            <div key={index} className="flex items-center gap-2.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white">
-                {index + 1}
-              </span>
-              <p className="text-xs font-bold  text-slate-700">{text}</p>
-            </div>
-          ))}
-        </div> */}
-
         {/* 4 Form Fields */}
         <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
-          {/* 1. City Dropdown */}
           {/* 1. City Dropdown */}
           <select
             required
@@ -187,7 +187,7 @@ export default function WhatsAppPanel({
           <button
             type="submit"
             disabled={loading}
-            className="mt-1 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#16C767] px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#12B85B] disabled:opacity-60"
+            className="mt-1 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#16C767] px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#12B85B] disabled:opacity-60 cursor-pointer"
           >
             <MessageCircle size={20} />
             {loading ? "Saving..." : "Open WhatsApp & Send"}
@@ -197,6 +197,49 @@ export default function WhatsAppPanel({
         <p className="mt-2.5 text-center text-[11px] text-slate-500">
           Free initial response
         </p>
+
+        {/* Confirmation Pop-Up Overlay */}
+        {submittedOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="absolute inset-0 z-20 flex items-center justify-center bg-[#142129]/55 p-4 backdrop-blur-[2px]"
+          >
+            <div className="relative w-full rounded-2xl border border-[#b47b00]/40 bg-white p-5 text-center shadow-xl">
+              <button
+                type="button"
+                onClick={resetAndCloseAll}
+                aria-label="Close confirmation"
+                className="absolute right-3 top-3 rounded-lg p-1 text-[#142129]/60 transition hover:bg-[#f7f4ed] hover:text-[#142129] cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0f766e]/12 text-[#0f766e] ring-2 ring-[#b47b00]/40">
+                <CheckCircle2 size={26} />
+              </div>
+
+              <p className="mt-3 text-[13px] font-bold uppercase tracking-wider text-[#b47b00]">
+                Darkhwast Moasool Ho Gayi
+              </p>
+
+              <h4 className="mt-1 text-base font-extrabold text-[#142129]">
+                Aap ka paigham wakeel sahib ko bhej diya gaya hai
+              </h4>
+
+              <p className="mt-2 text-s leading-relaxed text-[#142129]/80">
+                
+                <span className="font-bold text-[#0f766e]">
+                  Wakeel sahib jald hi aap se WhatsApp par rabta karein gay.
+                </span>
+              </p>
+
+              <div className="mt-4 rounded-xl border border-[#142129]/10 bg-[#f7f4ed] px-3 py-2 text-[11px] text-[#142129]/90">
+                Yeh window chand lamhon mein khud band ho jaye gi.
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ import PracticeAreasSection from "../components/onboarding/PracticeAreasSection"
 import BarEnrollmentSection from "../components/onboarding/BarEnrollmentSection";
 import PersonalInformationSection from "../components/onboarding/PersonalInformationSection";
 import ProfessionalSummarySection from "../components/onboarding/ProfessionalSummarySection";
+import ProfileReviewModal from "../components/onboarding/ProfileReviewModal";
 import {
   toStoredValue,
   formatEducationRows,
@@ -60,9 +61,10 @@ export default function LawyerOnboardingPage() {
     experience_history: [{ court: "", years: "", role: "" }],
     avatar_url: "",
   });
-  
- 
 
+
+
+  const [submittedProfileId, setSubmittedProfileId] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [documentFiles, setDocumentFiles] = useState({
     cnic_front: null,
@@ -74,6 +76,16 @@ export default function LawyerOnboardingPage() {
   const [imagePreview, setImagePreview] = useState("");
   const [formError, setFormError] = useState("");
   const [loadingRow, setLoadingRow] = useState(true);
+
+
+  const handleCloseSuccessModal = async () => {
+    const profileId = submittedProfileId;
+    setSubmittedProfileId(null);
+    await dispatch(fetchCurrentSession());
+    if (profileId) {
+      navigate(`/lawyer/profile/${profileId}`, { replace: true });
+    }
+  };
 
   useEffect(() => {
     if (authLoading) return;
@@ -88,7 +100,7 @@ export default function LawyerOnboardingPage() {
 
   useEffect(() => {
     let active = true;
-    
+
     async function loadExistingDraft() {
       if (!user) {
         setLoadingRow(false);
@@ -96,30 +108,30 @@ export default function LawyerOnboardingPage() {
       }
       setLoadingRow(true);
       try {
-       
-const { data: existingRow, error } = await supabase
-  .from("lawyers")
-  .select("*")
-  .eq("user_id", user.id)
-  .maybeSingle();
 
-if (error) throw error;
+        const { data: existingRow, error } = await supabase
+          .from("lawyers")
+          .select("*")
+          .eq("user_id", user.id)
+          .maybeSingle();
 
-let documentPaths = {};
+        if (error) throw error;
 
-if (existingRow?.id) {
-  const { data: existingDocuments, error: documentsError } =
-    await supabase
-      .from("lawyer_documents")
-      .select("document_type, file_path")
-      .eq("lawyer_id", existingRow.id);
+        let documentPaths = {};
 
-  if (documentsError) throw documentsError;
+        if (existingRow?.id) {
+          const { data: existingDocuments, error: documentsError } =
+            await supabase
+              .from("lawyer_documents")
+              .select("document_type, file_path")
+              .eq("lawyer_id", existingRow.id);
 
-  documentPaths = formatDocumentPaths(existingDocuments);
-}
+          if (documentsError) throw documentsError;
 
-if (!active) return;
+          documentPaths = formatDocumentPaths(existingDocuments);
+        }
+
+        if (!active) return;
 
 
 
@@ -127,13 +139,13 @@ if (!active) return;
         const existingAvatar = existingRow?.avatar_url || "";
         const educationRows = formatEducationRows(existingRow?.education);
 
-const experienceRows = formatExperienceRows(
-  existingRow?.experience_history
-);
+        const experienceRows = formatExperienceRows(
+          existingRow?.experience_history
+        );
 
         setForm({
           ...documentPaths,
-  id: existingRow?.id || "",
+          id: existingRow?.id || "",
           name: existingRow?.name || meta.full_name || "",
           whatsapp_number:
             existingRow?.whatsapp_number || meta.whatsapp_number || "",
@@ -333,17 +345,17 @@ const experienceRows = formatExperienceRows(
     }));
   };
 
- 
-const validateAllMandatory = () => {
-  return validateLawyerForm({
-    form,
-    imageFile,
-    documentFiles,
-    hasLawyerProfile,
-    maxCities: MAX_CITIES,
-    maxCategories: MAX_CATEGORIES,
-  });
-};
+
+  const validateAllMandatory = () => {
+    return validateLawyerForm({
+      form,
+      imageFile,
+      documentFiles,
+      hasLawyerProfile,
+      maxCities: MAX_CITIES,
+      maxCategories: MAX_CATEGORIES,
+    });
+  };
 
 
   const handleSubmit = async (e) => {
@@ -368,17 +380,19 @@ const validateAllMandatory = () => {
       }),
     );
 
-    if (completeLawyerProfile.fulfilled.match(result)) {
-      await dispatch(fetchCurrentSession());
-
-         navigate(`/lawyer/profile/${result.payload.id}`, {
-    replace: true,
-  });
-    } else {
-      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
+   if (completeLawyerProfile.fulfilled.match(result)) {
+  if (!hasLawyerProfile) {
+    setSubmittedProfileId(result.payload.id);
+  } else {
+    await dispatch(fetchCurrentSession());
+    navigate(`/lawyer/profile/${result.payload.id}`, {
+      replace: true,
+    });
+  }
+} else {
+  topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+  }
   if (authLoading || loadingRow) {
     return (
       <div className="min-h-screen bg-[#f7f4ed] text-[#142129] flex items-center justify-center p-6">
@@ -471,14 +485,14 @@ const validateAllMandatory = () => {
             imagePreview={imagePreview}
             handleImageChange={handleImageChange}
           />
-<PersonalInformationSection
-  form={form}
-  setForm={setForm}
-/>
-  <ProfessionalSummarySection
-  form={form}
-  setForm={setForm}
-/>
+          <PersonalInformationSection
+            form={form}
+            setForm={setForm}
+          />
+          <ProfessionalSummarySection
+            form={form}
+            setForm={setForm}
+          />
           {/* SECTION 2: PRACTICE JURISDICTIONS (CITIES & CATEGORIES DROPDOWNS) */}
 
           <PracticeAreasSection
@@ -547,6 +561,12 @@ const validateAllMandatory = () => {
           </div>
         </form>
       </div>
+      <ProfileReviewModal
+        isOpen={Boolean(submittedProfileId)}
+        onClose={handleCloseSuccessModal}
+      
+      />
     </div>
   );
 }
+

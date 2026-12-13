@@ -7,7 +7,7 @@ const sections = [
     title: "1. Information We Collect",
     content: (
       <>
-        When you contact Overseas Pak Legal through WhatsApp, we may receive:
+        When you contact All Pakistan Lawyers through WhatsApp, we may receive:
         <ul className="mt-3 list-disc space-y-2 pl-6">
           <li>Your WhatsApp profile name.</li>
           <li>Your WhatsApp phone number.</li>
@@ -57,7 +57,7 @@ const sections = [
     content: (
       <>
         If you have questions about this Privacy Policy or your personal
-        information, please contact Overseas Pak Legal:
+        information, please contact All Pakistan Lawyers:
         <p className="mt-3">
           <strong>Email:</strong>{" "}
           <a
@@ -112,7 +112,7 @@ export default function PrivacyPolicy() {
           <div className="mt-5 h-1 w-16 bg-[#c6a56a]" />
 
           <p className="mt-6 leading-8 text-slate-400">
-            This Privacy Policy explains how Overseas Pak Legal collects,
+            This Privacy Policy explains how All Pakistan Lawyers collects,
             uses, stores, and protects personal information when visitors
             interact with our website and WhatsApp communication services.
           </p>

@@ -8,23 +8,29 @@ const LawyerCard = ({ lawyer }) => {
     court_type,
     category,
     city,
-    whatsapp_number,
     is_gold_member,
     is_trusted,
     avatar_url,
+    apl_id,
   } = lawyer;
-  const formatWhatsAppUrl = (number) => {
-    if (!number) return '#';
-    const cleaned = number.replace(/\D/g, '');
-    const message = encodeURIComponent(
-      `Assalam-o-Alaikum ${name}, I found your profile on the Lawyers Directory and would like legal consultation.`
-    );
-    return `https://wa.me/${cleaned}?text=${message}`;
-  };
+  const consultation_fee = import.meta.env.VITE_CUNSULTATION_FEE
+  const whatsapp_number = import.meta.env.VITE_WHATSAPP_NUMBER
+
+  const cleanPhone = (whatsapp_number || '').replace(/\D/g, '');
+  const formattedWaNumber = cleanPhone.startsWith('0')
+    ? `92${cleanPhone.slice(1)}`
+    : cleanPhone;
+
+  const waMessage = encodeURIComponent(
+    `Assalam-o-Alaikum Advocate ${name}, I found your profile on the Legal Directory and would like to book a WhatsApp consultation. \n ${apl_id}`
+  );
+  const whatsappLink = formattedWaNumber
+    ? `https://wa.me/${formattedWaNumber}?text=${waMessage}`
+    : null;
 
   return (
     <div className="bg-white border border-ink/10 rounded-xl p-5 shadow-soft hover:border-teal/40 transition-all duration-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-      
+
       {/* Left: Photo & Status Badges */}
       <div className="relative w-full md:w-44 h-44 flex-shrink-0 rounded-lg overflow-hidden bg-paper border border-ink/10">
         <img
@@ -57,7 +63,7 @@ const LawyerCard = ({ lawyer }) => {
 
         <div>
           <p className="text-base font-bold text-teal underline decoration-teal/60 underline-offset-4">
-            {court_type} Lawyer
+            {court_type} Adocate
           </p>
           <p className="text-base font-semibold text-ink/85 mt-1">
             {category}
@@ -92,18 +98,35 @@ const LawyerCard = ({ lawyer }) => {
         </Link>
 
         {/* Chat on WhatsApp Button (Brand Teal Solid) */}
-        {whatsapp_number && (
-          <a
-            href={formatWhatsAppUrl(whatsapp_number)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-2 px-4 text-center text-sm font-semibold text-white bg-teal hover:bg-ink rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 shadow-sm"
+        {whatsappLink ? (
+          <div >
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-0 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#0f766e] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0c625b] focus:outline-none focus:ring-2 focus:ring-[#0f766e]/40 transition"
+            >
+              <svg
+                className="h-5 w-5 fill-current"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M20.52 3.48A11.86 11.86 0 0012.07 0C5.49 0 .16 5.33.16 11.91c0 2.1.55 4.15 1.59 5.96L0 24l6.33-1.66a11.87 11.87 0 005.74 1.46h.01c6.58 0 11.91-5.33 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zM12.08 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 7c0 5.46-4.44 9.89-9.87 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
+              </svg>
+              <span>WhatsApp Now</span>
+            </a>
+            <p className="text-center text-[10px] font-medium text-[#142129]/75">
+              Direct Advocate Consultation: <span className="font-bold text-[#0f766e]">PKR {consultation_fee}</span>
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="mt-4 w-full rounded-xl bg-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-500 cursor-not-allowed"
           >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
-            </svg>
-            <span>Chat on WhatsApp</span>
-          </a>
+            WhatsApp Contact Unavailable
+          </button>
         )}
       </div>
     </div>
