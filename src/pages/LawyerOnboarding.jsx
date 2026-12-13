@@ -16,8 +16,15 @@ import PracticeAreasSection from "../components/onboarding/PracticeAreasSection"
 import BarEnrollmentSection from "../components/onboarding/BarEnrollmentSection";
 import PersonalInformationSection from "../components/onboarding/PersonalInformationSection";
 import ProfessionalSummarySection from "../components/onboarding/ProfessionalSummarySection";
-const MAX_CITIES = 3;
-const MAX_CATEGORIES = 5;
+import {
+  toStoredValue,
+  formatEducationRows,
+  formatExperienceRows,
+  formatDocumentPaths,
+  validateLawyerForm,
+} from "../utils/lawyerHelpers";
+const MAX_CITIES = 2;
+const MAX_CATEGORIES = 2;
 const CURRENT_YEAR = new Date().getFullYear();
 export default function LawyerOnboardingPage() {
   const dispatch = useDispatch();
@@ -81,8 +88,7 @@ export default function LawyerOnboardingPage() {
 
   useEffect(() => {
     let active = true;
-    const toStoredValue = (item) =>
-      typeof item === "string" ? item : (item?.value ?? "");
+    
     async function loadExistingDraft() {
       if (!user) {
         setLoadingRow(false);
@@ -90,45 +96,44 @@ export default function LawyerOnboardingPage() {
       }
       setLoadingRow(true);
       try {
-        const { data: existingRow, error } = await supabase
-          .from("lawyers")
-          .select("*")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        const { data: existingDocuments, error: documentsError } =
-          await supabase
-            .from("lawyer_documents")
-            .select("document_type, file_path")
-            .eq("lawyer_id", existingRow.id);
-        if (documentsError) throw documentsError;
-        const documentPaths = Object.fromEntries(
-          (existingDocuments || []).map((doc) => [
-            `${doc.document_type}_path`,
-            doc.file_path,
-          ]),
-        );
-        if (error) throw error;
-        if (!active) return;
+       
+const { data: existingRow, error } = await supabase
+  .from("lawyers")
+  .select("*")
+  .eq("user_id", user.id)
+  .maybeSingle();
+
+if (error) throw error;
+
+let documentPaths = {};
+
+if (existingRow?.id) {
+  const { data: existingDocuments, error: documentsError } =
+    await supabase
+      .from("lawyer_documents")
+      .select("document_type, file_path")
+      .eq("lawyer_id", existingRow.id);
+
+  if (documentsError) throw documentsError;
+
+  documentPaths = formatDocumentPaths(existingDocuments);
+}
+
+if (!active) return;
+
+
+
         const meta = user.user_metadata || {};
         const existingAvatar = existingRow?.avatar_url || "";
-        const educationRows = Array.isArray(existingRow?.education)
-          ? existingRow.education.filter(Boolean).map((item) => ({
-            degree: item.degree || "",
-            institution: item.institution || "",
-            year: item.year == null ? "" : String(item.year),
-          }))
-          : [];
-        const experienceRows = Array.isArray(existingRow?.experience_history)
-          ? existingRow.experience_history.filter(Boolean).map((item) => ({
-            court: toStoredValue(item.court),
-            years: item.years == null ? "" : String(item.years),
-            role: item.role || "",
-          }))
-          : [];
+        const educationRows = formatEducationRows(existingRow?.education);
+
+const experienceRows = formatExperienceRows(
+  existingRow?.experience_history
+);
 
         setForm({
-          id: existingRow?.id || "",
-          apl_id: existingRow?.apl_id || "",
+          ...documentPaths,
+  id: existingRow?.id || "",
           name: existingRow?.name || meta.full_name || "",
           whatsapp_number:
             existingRow?.whatsapp_number || meta.whatsapp_number || "",
@@ -328,98 +333,18 @@ export default function LawyerOnboardingPage() {
     }));
   };
 
-  const validateAllMandatory = () => {
-    if (!form.license_number.trim()) {
-      return "Bar Council License Number is required.";
-    }
+ 
+const validateAllMandatory = () => {
+  return validateLawyerForm({
+    form,
+    imageFile,
+    documentFiles,
+    hasLawyerProfile,
+    maxCities: MAX_CITIES,
+    maxCategories: MAX_CATEGORIES,
+  });
+};
 
-    const documentKeys = [
-      "cnic_front",
-      "cnic_back",
-      "bar_license_front",
-      "bar_license_back",
-    ];
-
-    if (!hasLawyerProfile) {
-      for (const key of documentKeys) {
-        if (!documentFiles[key] && !form[`${key}_path`]) {
-          return `Please upload ${key.replaceAll("_", " ")}.`;
-        }
-      }
-    }
-    if (!imageFile && !form.avatar_url)
-      return "Please upload a professional profile photo.";
-    if (!form.name.trim()) return "Full name is required.";
-
-    const phoneDigits = form.whatsapp_number.replace(/\D/g, "");
-    if (!form.whatsapp_number.trim())
-      return "WhatsApp / contact number is required.";
-    if (
-      !/^[+0-9\s().-]+$/.test(form.whatsapp_number) ||
-      phoneDigits.length < 7 ||
-      phoneDigits.length > 15
-    ) {
-      return "Please enter a valid WhatsApp / contact number (7 to 15 digits).";
-    }
-
-    if (!form.bio.trim() || form.bio.trim().length < 20) {
-      return "Please write a short practice summary (at least 20 characters).";
-    }
-    if (!form.gender) return "Please select your gender.";
-    if (!form.court_type)
-      return "Please select your highest / primary court enrollment.";
-    if (!form.bar_council.trim())
-      return "Bar Council / Bar Association name is required.";
-    if (!form.chamber_address.trim())
-      return "Chamber / office address is required.";
-
-
-
-    const totalYears = Number(form.total_experience_years);
-
-    if (!form.cities.length)
-      return "Please select at least 1 practice city (up to 3).";
-    if (form.cities.length > MAX_CITIES)
-      return `You can select a maximum of ${MAX_CITIES} practice cities.`;
-    if (!form.categories.length)
-      return "Please select at least 1 legal practice category (up to 5).";
-    if (form.categories.length > MAX_CATEGORIES)
-      return `You can select a maximum of ${MAX_CATEGORIES} legal practice categories.`;
-    if (!form.languages.length)
-      return "Please select at least 1 spoken language.";
-
-    for (let i = 0; i < form.education.length; i += 1) {
-      const ed = form.education[i];
-      if (
-        !ed.degree?.trim() ||
-        !ed.institution?.trim() ||
-        !String(ed.year ?? "").trim()
-      ) {
-        return `Please complete all fields in Education entry #${i + 1} (Degree, Institution, and Year).`;
-      }
-      const passingYear = Number(ed.year);
-      if (
-        !Number.isInteger(passingYear) ||
-        passingYear < 1950 ||
-        passingYear > CURRENT_YEAR
-      ) {
-        return `Enter a valid passing year between 1950 and ${CURRENT_YEAR} in Education entry #${i + 1}.`;
-      }
-    }
-
-    for (let i = 0; i < form.experience_history.length; i += 1) {
-      const exp = form.experience_history[i];
-      if (!exp.court || !String(exp.years ?? "").trim() || !exp.role?.trim()) {
-        return `Please complete all fields in Court Experience entry #${i + 1} (Court, Years, and Role/Chambers).`;
-      }
-      const years = Number(exp.years);
-      if (!Number.isInteger(years) || years < 0 || years > 70) {
-        return `Enter valid court experience years (0 to 70) in entry #${i + 1}.`;
-      }
-    }
-
-    return "";
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -446,7 +371,9 @@ export default function LawyerOnboardingPage() {
     if (completeLawyerProfile.fulfilled.match(result)) {
       await dispatch(fetchCurrentSession());
 
-      navigate("/lawyers-directory", { replace: true });
+         navigate(`/lawyer/profile/${result.payload.id}`, {
+    replace: true,
+  });
     } else {
       topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -513,8 +440,7 @@ export default function LawyerOnboardingPage() {
             </h1>
 
             <p className="text-sm text-[#cbd5db] mt-1">
-              All fields are mandatory. Your profile goes live in the public
-              directory immediately after submission.
+              Your profile will appear in the Lawyers Directory immediately after approval.
             </p>
           </div>
 

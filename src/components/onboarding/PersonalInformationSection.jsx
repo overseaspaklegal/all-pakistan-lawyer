@@ -56,7 +56,7 @@ const PersonalInformationSection = ({ form, setForm }) => {
           }
           className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0f766e]"
         >
-          <option value="">Select gender</option>
+          <option value="">Select Gender</option>
 
           {GENDER_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

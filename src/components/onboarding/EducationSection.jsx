@@ -14,7 +14,7 @@ export default function EducationSection({
         <div>
           <h2 className="text-base font-bold uppercase tracking-wider text-[#0f766e]">
             5. Legal Education & Qualifications{" "}
-            <span className="text-red-600">*</span>
+            {/* <span className="text-red-600">*</span> */}
           </h2>
           <p className="text-xs text-[#5c6b73]">
             Add your LLB, LLM, Bar-at-Law, or other academic credentials
@@ -39,7 +39,7 @@ export default function EducationSection({
           >
             <div className="md:col-span-4">
               <label className="block text-xs font-semibold mb-1">
-                Degree / Qualification *
+                Degree / Qualification 
               </label>
               <input
                 type="text"
@@ -54,7 +54,7 @@ export default function EducationSection({
 
             <div className="md:col-span-5">
               <label className="block text-xs font-semibold mb-1">
-                University / Institution Name *
+                University / Institution Name 
               </label>
               <input
                 type="text"
@@ -69,7 +69,7 @@ export default function EducationSection({
 
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold mb-1">
-                Passing Year *
+                Passing Year 
               </label>
               <input
                 type="number"

@@ -20,6 +20,7 @@ export default function BarEnrollmentSection({
       <div className="border-b border-[#ece7dc] pb-2">
         <h2 className="text-base font-bold uppercase tracking-wider text-[#0f766e]">
           3. Bar Enrollment, Tenure & Languages
+            <span className="text-red-600">*</span>
         </h2>
       </div>
 
@@ -57,7 +58,7 @@ export default function BarEnrollmentSection({
         <div>
           <label className="block text-sm font-semibold mb-1.5">
             Bar Council / Association{" "}
-            <span className="text-red-600">*</span>
+            {/* <span className="text-red-600">*</span> */}
           </label>
 
           <input
@@ -81,14 +82,14 @@ export default function BarEnrollmentSection({
             updateField("total_experience_years", e.target.value)
           }
           placeholder="e.g. 11"
-          required
+            
         />
       </div>
 
       <div>
         <label className="block text-sm font-semibold mb-1.5">
           Chamber / Office Address{" "}
-          <span className="text-red-600">*</span>
+          {/* <span className="text-red-600">*</span> */}
         </label>
 
         <input
@@ -105,7 +106,7 @@ export default function BarEnrollmentSection({
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="text-sm font-semibold">
-            Languages Spoken <span className="text-red-600">*</span>
+            Languages Spoken 
           </label>
 
           <span className="text-xs text-[#5c6b73]">

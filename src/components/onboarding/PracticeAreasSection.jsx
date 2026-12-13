@@ -13,6 +13,7 @@ export default function PracticeAreasSection({
       <div className="border-b border-[#ece7dc] pb-2">
         <h2 className="text-base font-bold uppercase tracking-wider text-[#0f766e]">
           2. Practice Cities & Legal Categories
+            <span className="text-red-600">*</span>
         </h2>
       </div>
 

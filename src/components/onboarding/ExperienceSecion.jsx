@@ -14,7 +14,7 @@ export default function ExperienceSection({
         <div>
           <h2 className="text-base font-bold uppercase tracking-wider text-[#0f766e]">
             4. Court-Wise Practice Experience{" "}
-            <span className="text-red-600">*</span>
+            {/* <span className="text-red-600">*</span> */}
           </h2>
           <p className="text-xs text-[#5c6b73]">
             Add separate entries for Sessions Court, High Court, Supreme
@@ -39,7 +39,7 @@ export default function ExperienceSection({
           >
             <div className="md:col-span-4">
               <label className="block text-xs font-semibold mb-1">
-                Court / Forum *
+                Court / Forum 
               </label>
               <select
                 value={exp.court}
@@ -59,7 +59,7 @@ export default function ExperienceSection({
 
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold mb-1">
-                Years *
+                Years 
               </label>
               <input
                 type="number"
@@ -76,7 +76,7 @@ export default function ExperienceSection({
 
             <div className="md:col-span-5">
               <label className="block text-xs font-semibold mb-1">
-                Designation / Law Firm / Chambers *
+                Designation / Law Firm / Chambers 
               </label>
               <input
                 type="text"

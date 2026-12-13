@@ -8,12 +8,16 @@ import { getLawyerById } from '../services/lawyerService';
 import { useSelector } from 'react-redux';
 
 export default function LawyerProfilePage() {
-  const { hasLawyerProfile } = useSelector(state => state.auth)
+  const { user } = useSelector(state => state.auth)
   
   const [lawyer, setLawyer] = useState()
   const params = useParams()
   const { id } = params
-
+const isProfileOwner = Boolean(
+  user?.id &&
+  lawyer?.user_id &&
+  user.id === lawyer.user_id
+);
   const fetchLawyer = async () => {
     try {
       const data = await getLawyerById(id);
@@ -137,7 +141,7 @@ export default function LawyerProfilePage() {
             </span>
           </nav>
 
-          {hasLawyerProfile && (
+          {isProfileOwner && (
             <Link
               to="/lawyer/onboarding"
               className="inline-flex items-center gap-2 rounded-xl border border-[#142129]/15 bg-white px-4 py-2 text-xs font-semibold text-[#142129] shadow-sm hover:border-[#0f766e] hover:text-[#0f766e] transition sm:text-sm"
@@ -352,7 +356,7 @@ export default function LawyerProfilePage() {
                     Bar Enrollment / License No.
                   </dt>
                   <dd className="mt-1 text-sm font-bold text-[#142129]">
-                    {hasLawyerProfile
+                    {isProfileOwner
                       ? lawyer.license_number || "Not provided"
                       : "Verified with Bar Council"}
                   </dd>
