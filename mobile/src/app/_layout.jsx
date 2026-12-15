@@ -1,0 +1,68 @@
+
+import { useEffect } from "react";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useColorScheme } from "react-native";
+import { Provider, useDispatch, useSelector } from "react-redux";
+
+import { store } from "../store";
+import { fetchCurrentSession } from "../features/auth/authSlice";
+import { AnimatedSplashOverlay } from "@/components/animated-icon";
+
+SplashScreen.preventAutoHideAsync();
+
+function AuthNavigator() {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const segments = useSegments();
+
+  const { user, initializing } = useSelector(
+    (state) => state.auth
+  );
+
+  useEffect(() => {
+    dispatch(fetchCurrentSession());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (initializing) return;
+
+    const inTabs = segments[0] === "(tabs)";
+    const onLogin = segments[0] === "login";
+
+    if (!user && !onLogin) {
+      router.replace("/login");
+    }
+
+    if (user && !inTabs) {
+      router.replace("/(tabs)");
+    }
+  }, [user, initializing, segments, router]);
+
+  if (initializing) return null;
+
+  return (
+    <>
+      <AnimatedSplashOverlay />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="login" />
+        <Stack.Screen name="(tabs)" />
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const colorScheme = useColorScheme();
+
+  return (
+    <Provider store={store}>
+      <ThemeProvider
+        value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+      >
+        <AuthNavigator />
+      </ThemeProvider>
+    </Provider>
+  );
+}
