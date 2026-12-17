@@ -15,6 +15,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   Linking,
+  Alert,
 } from "react-native";
 
 const COLORS = {
@@ -42,9 +43,10 @@ export default function ClientsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState("recent");
   const [revealedIds, setRevealedIds] = useState([]);
+  const [claimingLeadId, setClaimingLeadId] = useState(null);
 
   useEffect(() => {
-    
+
     if (user?.id) {
       dispatch(fetchLeads(user.id));
       dispatch(fetchLeftover());
@@ -59,25 +61,39 @@ export default function ClientsScreen() {
 
     try {
       await dispatch(fetchLeads(user.id)).unwrap();
-await dispatch(fetchLeftover()).unwrap();
-await dispatch(fetchMy()).unwrap();
+      await dispatch(fetchLeftover()).unwrap();
+      await dispatch(fetchMy()).unwrap();
     } finally {
       setRefreshing(false);
     }
   };
 
   const toggleReveal = async (id) => {
-    if (activeTab === "my") return;
+  if (activeTab === "my" || claimingLeadId !== null) return;
 
-    try {
-      await dispatch(claimLead(id)).unwrap();
-      setRevealedIds((previous) =>
-        previous.includes(id) ? previous : [...previous, id]
+  try {
+    setClaimingLeadId(id);
+
+    await dispatch(claimLead(id)).unwrap();
+
+    setRevealedIds((previous) =>
+      previous.includes(id) ? previous : [...previous, id]
+    );
+  } catch (error) {
+    console.log("CLAIM LEAD ERROR:", error);
+
+    if (error?.toLowerCase().includes("insufficient points")) {
+      Alert.alert(
+        "Insufficient Points",
+        "You don't have enough points to reveal this lead. Please buy more points."
       );
-    } catch (error) {
-      console.log("CLAIM LEAD ERROR:", error);
+    } else {
+      Alert.alert("Unable to Reveal", error || "Please try again.");
     }
-  };
+  } finally {
+    setClaimingLeadId(null);
+  }
+};
 
   const openWhatsApp = (phone) => {
     const number = phone.replace(/\D/g, "");
@@ -110,7 +126,11 @@ await dispatch(fetchMy()).unwrap();
         </View>
 
         <View style={styles.nameRow}>
-          <Text style={styles.clientName}>{item.client_name}</Text>
+          <Text style={styles.clientName}>
+            {isRevealed
+              ? item.client_name
+              : `${item.client_name?.charAt(0) || ""}****`}
+          </Text>
           <Text style={styles.city}>{item.city}</Text>
         </View>
 
@@ -125,17 +145,22 @@ await dispatch(fetchMy()).unwrap();
             </Text>
           </View>
           <Pressable
-            style={[
-              styles.revealButton,
-              isRevealed && styles.revealedButton,
-            ]}
-            onPress={() => toggleReveal(item.client_id)}
-            disabled={isRevealed}
-          >
-            <Text style={styles.revealText}>
-              {isRevealed ? "Revealed" : "Reveal"}
-            </Text>
-          </Pressable>
+  style={[
+    styles.revealButton,
+    isRevealed && styles.revealedButton,
+    claimingLeadId !== null && styles.disabledButton,
+  ]}
+  onPress={() => toggleReveal(item.client_id)}
+  disabled={isRevealed || claimingLeadId !== null}
+>
+  {claimingLeadId === item.client_id ? (
+    <ActivityIndicator size="small" color="#ffffff" />
+  ) : (
+    <Text style={styles.revealText}>
+      {isRevealed ? "Revealed" : "Reveal"}
+    </Text>
+  )}
+</Pressable>
 
         </View>
         {isRevealed && item.phone && (
@@ -477,4 +502,7 @@ const styles = StyleSheet.create({
   activeTabText: {
     color: "#ffffff",
   },
+  disabledButton: {
+  opacity: 0.6,
+},
 });

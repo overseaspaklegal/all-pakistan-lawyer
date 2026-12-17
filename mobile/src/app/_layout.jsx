@@ -1,14 +1,14 @@
 
-import { useEffect } from "react";
-import { Stack, useRouter, useSegments } from "expo-router";
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { useColorScheme } from "react-native";
-import { Provider, useDispatch, useSelector } from "react-redux";
+import { useEffect } from 'react';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useColorScheme } from 'react-native';
+import { Provider, useDispatch, useSelector } from 'react-redux';
 
-import { store } from "../store";
-import { fetchCurrentSession } from "../features/auth/authSlice";
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { store } from '../store';
+import { fetchCurrentSession } from '../features/auth/authSlice';
+import { AnimatedSplashOverlay } from '@/components/animated-icon';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,15 +28,17 @@ function AuthNavigator() {
   useEffect(() => {
     if (initializing) return;
 
-    const inTabs = segments[0] === "(tabs)";
-    const onLogin = segments[0] === "login";
+    const inTabs = segments[0] === '(tabs)';
+    const onLogin = segments[0] === 'login';
+    const onPaymentCheckout = segments[0] === 'payment-checkout';
 
     if (!user && !onLogin) {
-      router.replace("/login");
+      router.replace('/login');
+      return;
     }
 
-    if (user && !inTabs) {
-      router.replace("/(tabs)");
+    if (user && !inTabs && !onPaymentCheckout) {
+      router.replace('/(tabs)');
     }
   }, [user, initializing, segments, router]);
 
@@ -45,6 +47,7 @@ function AuthNavigator() {
   return (
     <>
       <AnimatedSplashOverlay />
+
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
@@ -59,7 +62,7 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <ThemeProvider
-        value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+        value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
       >
         <AuthNavigator />
       </ThemeProvider>

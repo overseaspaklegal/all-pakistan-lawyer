@@ -81,20 +81,30 @@ const leadsSlice = createSlice({
                 state.error = action.payload || "Failed to fetch leads";
             })
             .addCase(claimLead.fulfilled, (state, action) => {
-    const claimedLead = action.payload;
+                const claimedLead = action.payload;
 
-    state.leads = state.leads.map((item) =>
-        item.client_id === claimedLead.client_id
-            ? { ...item, phone: claimedLead.phone, is_claimed: true }
-            : item
-    );
+                state.leads = state.leads.map((item) =>
+                    item.client_id === claimedLead.client_id
+                        ? {
+                            ...item,
+                            client_name: claimedLead.client_name,
+                            phone: claimedLead.phone,
+                            is_claimed: true,
+                        }
+                        : item
+                );
 
-    state.leftoverLeads = state.leftoverLeads.map((item) =>
-        item.client_id === claimedLead.client_id
-            ? { ...item, phone: claimedLead.phone, is_claimed: true }
-            : item
-    );
-})
+                state.leftoverLeads = state.leftoverLeads.map((item) =>
+                    item.client_id === claimedLead.client_id
+                        ? {
+                            ...item,
+                            client_name: claimedLead.client_name,
+                            phone: claimedLead.phone,
+                            is_claimed: true,
+                        }
+                        : item
+                );
+            })
             .addCase(fetchLeftover.pending, (state) => {
                 state.loading = true;
                 state.error = null;
