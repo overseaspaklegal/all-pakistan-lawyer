@@ -1,23 +1,24 @@
-import { useEffect } from 'react';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
   ActivityIndicator,
-  RefreshControl,
-  Pressable,
   Alert,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchWallet } from '../../features/wallet/walletSlice';
-import { useRouter } from 'expo-router';
 import { createPaymentSession } from '../../services/paymentService';
 
 
 export default function WalletScreen() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const [customPoints, setCustomPoints] = useState('500');
   const lawyerId = useSelector(
     (state) => state.auth.lawyer?.id
   );
@@ -25,42 +26,45 @@ export default function WalletScreen() {
 
   const {
     balance,
+    bonusPoints,
+    lockedPurchasedPoints,
+    totalPoints,
     isGoldMember,
+    membershipTier,
     transactions,
     pendingPayment,
     loading,
     error,
   } = useSelector((state) => state.wallet);
 
-  
-const handlePurchase = async (purchaseType, points = null) => {
-  try {
-    const result = await createPaymentSession(purchaseType, points);
+  const handlePurchase = async (purchaseType, points = null) => {
+    try {
+      const result = await createPaymentSession(purchaseType, points);
 
-    if (!result?.checkout_url) {
-      throw new Error('Checkout URL not received.');
+      if (!result?.checkout_url) {
+        throw new Error('Checkout URL not received.');
+      }
+
+      router.push({
+        pathname: '/payment-checkout',
+        params: {
+          checkoutUrl: result.checkout_url,
+          paymentRequestId: result.payment_request_id,
+        },
+      });
+    } catch (error) {
+      console.log('PAYMENT ERROR:', error);
+
+      if (error.context) {
+        console.log(
+          'ERROR DETAILS:',
+          await error.context.clone().text()
+        );
+      }
+
+      Alert.alert('Payment Error', error.message);
     }
-
-    router.push({
-      pathname: '/payment-checkout',
-      params: {
-        checkoutUrl: result.checkout_url,
-        paymentRequestId: result.payment_request_id,
-      },
-    });
-  } catch (error) {
-    console.log('PAYMENT ERROR:', error);
-
-    if (error.context) {
-      console.log(
-        'ERROR DETAILS:',
-        await error.context.clone().text()
-      );
-    }
-
-    Alert.alert('Payment Error', error.message);
-  }
-};
+  };
 
 
   useEffect(() => {
@@ -94,35 +98,116 @@ const handlePurchase = async (purchaseType, points = null) => {
       )}
 
       {/* Gold Promotion - Basic Members Only */}
-      {!isGoldMember && (
+      {membershipTier !== 'gold' && (
         <Pressable
-          style={styles.goldCard}
-          onPress={() => handlePurchase('gold')}
+          style={[
+            styles.goldCard,
+            membershipTier === 'free' && {
+              backgroundColor: '#e6f4f1',
+              borderColor: '#9acfc3',
+            },
+            membershipTier === 'basic' && {
+              backgroundColor: '#f1f3f5',
+              borderColor: '#cbd5e1',
+            },
+            membershipTier === 'silver' && {
+              backgroundColor: '#fff2d5',
+              borderColor: '#efd18c',
+            },
+          ]}
+          onPress={() =>
+            handlePurchase(
+              membershipTier === 'free'
+                ? 'basic'
+                : membershipTier === 'basic'
+                  ? 'silver'
+                  : 'gold'
+            )
+          }
         >
-          <Text style={styles.crown}>♛</Text>
+          <Text
+            style={[
+              styles.crown,
+              membershipTier === 'free' && { color: '#0f766e' },
+              membershipTier === 'basic' && { color: '#64748b' },
+              membershipTier === 'silver' && { color: '#c69a37' },
+            ]}
+          >
+            ♛
+          </Text>
+
           <View style={styles.goldInfo}>
             <View style={styles.goldTitleRow}>
-              <Text style={styles.goldTitle}>Gold Member</Text>
-              <Text style={styles.lifetime}>Lifetime</Text>
+              <Text style={styles.goldTitle}>
+                {membershipTier === 'free'
+                  ? 'Basic Member'
+                  : membershipTier === 'basic'
+                    ? 'Silver Member'
+                    : 'Gold Member'}
+              </Text>
+
+              <Text
+                style={[
+                  styles.lifetime,
+                  membershipTier === 'free' && {
+                    backgroundColor: '#0f766e',
+                    color: '#fff',
+                  },
+                  membershipTier === 'basic' && {
+                    backgroundColor: '#64748b',
+                    color: '#fff',
+                  },
+                  membershipTier === 'silver' && {
+                    backgroundColor: '#edc15d',
+                    color: '#172b42',
+                  },
+                ]}
+              >
+                12 Months
+              </Text>
             </View>
+
             <Text style={styles.goldSubtitle}>
               Upgrade and enjoy premium benefits
             </Text>
-            <Text style={styles.upgrade}>Upgrade for Rs. 10,000 ›</Text>
+
+            <Text style={styles.upgrade}>
+              Upgrade for Rs.{' '}
+              {membershipTier === 'free'
+                ? '3,000'
+                : membershipTier === 'basic'
+                  ? '5,000'
+                  : '10,000'}{' '}
+              ›
+            </Text>
           </View>
         </Pressable>
       )}
 
-      {/* Available Points */}
+
+      {/* Points Balance */}
       <View style={styles.balanceCard}>
         <Text style={styles.coin}>★</Text>
+
         <View style={styles.balanceInfo}>
-          <Text style={styles.balanceLabel}>Available Points</Text>
+          <Text style={styles.balanceLabel}>Total Points</Text>
+
           <Text style={styles.balance}>
-            {Number(balance || 0).toLocaleString()}
+            {Number(totalPoints || 0).toLocaleString()}
           </Text>
+          {bonusPoints && (
+
+            <Text style={{ color: '#0f766e', fontSize: 13, marginTop: 5 }}>
+              Bonus Points: {Number(bonusPoints || 0).toLocaleString()}
+            </Text>
+          )}
+
+          {lockedPurchasedPoints > 0 && (
+            <Text style={{ color: '#64748b', fontSize: 12, marginTop: 3 }}>
+              Locked Purchased Points: {Number(lockedPurchasedPoints).toLocaleString()}
+            </Text>
+          )}
         </View>
-        <Text style={styles.details}>View History ›</Text>
       </View>
 
       {/* Buy Points */}
@@ -156,7 +241,37 @@ const handlePurchase = async (purchaseType, points = null) => {
           </View>
         </View>
       </View>
+      {/* <View style={{ marginTop: 16 }}>
+  <Text style={styles.sectionSubtitle}>
+    Need more points? Enter your custom quantity below.
+  </Text>
 
+  <TextInput
+    style={styles.customPointsInput}
+    value={customPoints}
+    onChangeText={(value) =>
+      setCustomPoints(value.replace(/[^0-9]/g, ''))
+    }
+    keyboardType="numeric"
+    placeholder="Enter points (minimum 500)"
+  />
+
+  <Text style={styles.packagePrice}>
+    Amount to Pay: Rs. {Number(customPoints || 0).toLocaleString()}
+  </Text>
+
+  <Pressable
+    style={[
+      styles.buyButton,
+      { marginTop: 10 },
+      Number(customPoints) < 500 && { opacity: 0.5 },
+    ]}
+    disabled={Number(customPoints) < 500}
+    onPress={() => handlePurchase('points', Number(customPoints))}
+  >
+    <Text style={styles.buyText}>Buy Custom Points</Text>
+  </Pressable>
+</View> */}
       {/* Pending Payment */}
       {pendingPayment && (
         <View style={styles.pendingCard}>
@@ -179,14 +294,16 @@ const handlePurchase = async (purchaseType, points = null) => {
         </View>
       )}
 
+
       {/* Spending History */}
       <View style={styles.section}>
         <View style={styles.historyHeader}>
           <Text style={styles.sectionTitle}>◷ Spending History</Text>
-          <Text style={styles.seeAll}>See All ›</Text>
+          {/* <Text style={styles.seeAll}>See All ›</Text> */}
         </View>
 
         {transactions.map((item) => {
+          const isMembership = item.transaction_type === 'membership';
           const isCredit = item.transaction_type === 'credit';
 
           return (
@@ -194,10 +311,12 @@ const handlePurchase = async (purchaseType, points = null) => {
               <Text
                 style={[
                   styles.transactionIcon,
-                  isCredit ? styles.creditIcon : styles.debitIcon,
+                  isCredit || isMembership
+                    ? styles.creditIcon
+                    : styles.debitIcon,
                 ]}
               >
-                {isCredit ? '＋' : '◎'}
+                {isMembership ? '♛' : isCredit ? '＋' : '◎'}
               </Text>
 
               <View style={styles.transactionInfo}>
@@ -213,15 +332,18 @@ const handlePurchase = async (purchaseType, points = null) => {
               <Text
                 style={[
                   styles.transactionAmount,
-                  isCredit ? styles.credit : styles.debit,
+                  isCredit || isMembership ? styles.credit : styles.debit,
                 ]}
               >
-                {isCredit ? '+' : '-'}{item.points} Points
+                {isMembership
+                  ? `Rs. ${Number(item.amount_pkr || 0).toLocaleString()}`
+                  : `${isCredit ? '+' : '-'}${item.points} Points`}
               </Text>
             </View>
           );
         })}
       </View>
+
 
       {/* <View style={styles.note}>
         <Text style={styles.noteText}>
@@ -491,5 +613,15 @@ const styles = StyleSheet.create({
     color: "#172b42",
     fontSize: 12,
     fontWeight: "600",
+  },
+  customPointsInput: {
+    borderWidth: 1,
+    borderColor: '#cfd8dc',
+    borderRadius: 9,
+    padding: 12,
+    fontSize: 15,
+    color: '#172b42',
+    backgroundColor: '#fff',
+    marginTop: 8,
   },
 });

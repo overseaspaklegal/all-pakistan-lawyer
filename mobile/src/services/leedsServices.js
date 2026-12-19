@@ -9,7 +9,6 @@ export const fetchLawyerLeads = async (userId) => {
 
     if (error) throw error;
 
-    console.log("MATCHING LEADS:", data);
 
     return data || [];
 };

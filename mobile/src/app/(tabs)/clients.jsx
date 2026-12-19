@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Linking,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  claimLead,
   fetchLeads,
   fetchLeftover,
   fetchMy,
-  claimLead,
 } from "../../store/leeds/leedsSlice";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  Pressable,
-  ActivityIndicator,
-  RefreshControl,
-  Linking,
-  Alert,
-} from "react-native";
 
 const COLORS = {
   navy: "#142129",
@@ -39,12 +39,13 @@ export default function ClientsScreen() {
     loading,
     error,
   } = useSelector((state) => state.leads);
-
+const membershipTier = useSelector(
+  (state) => state.wallet.membershipTier
+);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState("recent");
   const [revealedIds, setRevealedIds] = useState([]);
   const [claimingLeadId, setClaimingLeadId] = useState(null);
-
   useEffect(() => {
 
     if (user?.id) {
@@ -68,7 +69,8 @@ export default function ClientsScreen() {
     }
   };
 
-  const toggleReveal = async (id) => {
+ 
+const toggleReveal = async (id) => {
   if (activeTab === "my" || claimingLeadId !== null) return;
 
   try {
@@ -79,21 +81,39 @@ export default function ClientsScreen() {
     setRevealedIds((previous) =>
       previous.includes(id) ? previous : [...previous, id]
     );
+
   } catch (error) {
     console.log("CLAIM LEAD ERROR:", error);
 
-    if (error?.toLowerCase().includes("insufficient points")) {
+    const message =
+      typeof error === 'string'
+        ? error
+        : error?.message || '';
+
+    if (
+      message.toLowerCase().includes('insufficient points') &&
+      membershipTier === 'free'
+    ) {
       Alert.alert(
-        "Insufficient Points",
-        "You don't have enough points to reveal this lead. Please buy more points."
+        
+        "All bonus points have been used. Upgrade your membership to unlock premium features and continue using the app.",
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'View Plans',
+            onPress: () => router.push('/'),
+          },
+        ]
       );
     } else {
-      Alert.alert("Unable to Reveal", error || "Please try again.");
+      Alert.alert('Unable to Reveal Lead', message);
     }
+
   } finally {
     setClaimingLeadId(null);
   }
 };
+
 
   const openWhatsApp = (phone) => {
     const number = phone.replace(/\D/g, "");
@@ -144,23 +164,20 @@ export default function ClientsScreen() {
                 : item.masked_phone || "Number unavailable"}
             </Text>
           </View>
-          <Pressable
-  style={[
-    styles.revealButton,
-    isRevealed && styles.revealedButton,
-    claimingLeadId !== null && styles.disabledButton,
-  ]}
-  onPress={() => toggleReveal(item.client_id)}
-  disabled={isRevealed || claimingLeadId !== null}
->
-  {claimingLeadId === item.client_id ? (
-    <ActivityIndicator size="small" color="#ffffff" />
-  ) : (
-    <Text style={styles.revealText}>
-      {isRevealed ? "Revealed" : "Reveal"}
+          {claimingLeadId === item.client_id ? (
+  <ActivityIndicator size="small" color="#ffffff" />
+) : isRevealed ? (
+  <Text style={styles.revealText}>Revealed</Text>
+) : (
+  <View style={styles.revealContent}>
+    <Text style={styles.revealText}>Reveal</Text>
+    <Text style={styles.revealPoints}>
+      {new Date(item.created_at).getTime() >=
+      Date.now() - 24 * 60 * 60 * 1000 ? '50' : '30'}
     </Text>
-  )}
-</Pressable>
+    <Text style={styles.revealPts}>pts</Text>
+  </View>
+)}
 
         </View>
         {isRevealed && item.phone && (
@@ -405,7 +422,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   revealButton: {
-    backgroundColor: "#e7e0d0",
+    backgroundColor: COLORS.teal,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
@@ -504,5 +521,23 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
   opacity: 0.6,
+},
+revealContent: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 2,
+},
+
+revealPoints: {
+  color: '#C6A56A',
+  fontSize: 10,
+  fontWeight: '700',
+},
+
+revealPts: {
+  color: '#C6A56A',
+  fontSize: 9,
+  fontWeight: '500',
 },
 });

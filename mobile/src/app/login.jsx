@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { signInLawyer, clearAuthError } from '../features/auth/authSlice';
-
+import { supabase } from '../lib/supabaseClient';
 const getFriendlyError = (error) => {
   const message = String(error || '').toLowerCase();
 
@@ -42,9 +42,53 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [validationError, setValidationError] = useState('');
 
+
   useEffect(() => {
     dispatch(clearAuthError());
   }, [dispatch]);
+
+const [forgotLoading, setForgotLoading] = useState(false);
+const [forgotMessage, setForgotMessage] = useState('');
+
+const handleForgotPassword = async () => {
+  if (forgotLoading || loading) return;
+
+  setForgotMessage('');
+  setValidationError('');
+  dispatch(clearAuthError());
+
+  const cleanEmail = email.trim();
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailRegex.test(cleanEmail)) {
+    setValidationError('Please enter a valid email address.');
+    return;
+  }
+
+  try {
+    setForgotLoading(true);
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      cleanEmail,
+      {
+        redirectTo: `${process.env.EXPO_PUBLIC_WEBSITE_URL}/reset-password`,
+      }
+    );
+
+    if (error) throw error;
+
+    setForgotMessage(
+      'If an account exists with this email, a password reset link will be sent.'
+    );
+  } catch (err) {
+    setValidationError(
+      err.message || 'Unable to send reset email. Please try again.'
+    );
+  } finally {
+    setForgotLoading(false);
+  }
+};
 
   const handleSubmit = async () => {
     if (loading) return;
@@ -151,6 +195,20 @@ export default function LoginScreen() {
               </Text>
             </Pressable>
           </View>
+
+          <Pressable
+  onPress={handleForgotPassword}
+  disabled={loading || forgotLoading}
+  style={styles.forgotButton}
+>
+  <Text style={styles.forgotText}>
+    {forgotLoading ? 'Sending...' : 'Forgot Password?'}
+  </Text>
+</Pressable>
+
+{forgotMessage ? (
+  <Text style={styles.successText}>{forgotMessage}</Text>
+) : null}
 
           <Pressable
             style={[styles.button, loading && styles.disabledButton]}
@@ -291,4 +349,20 @@ const styles = StyleSheet.create({
     color: '#64748b',
     fontSize: 12,
   },
+  forgotButton: {
+  alignSelf: 'flex-end',
+  marginTop: 12,
+},
+
+forgotText: {
+  color: '#0f766e',
+  fontSize: 12,
+  fontWeight: '700',
+},
+
+successText: {
+  color: '#15803d',
+  fontSize: 12,
+  marginTop: 10,
+},
 });
