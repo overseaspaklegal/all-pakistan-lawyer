@@ -24,8 +24,12 @@ import {
   formatDocumentPaths,
   validateLawyerForm,
 } from "../utils/lawyerHelpers";
-const MAX_CITIES = 2;
-const MAX_CATEGORIES = 2;
+const PLAN_LIMITS = {
+  free: { cities: 1, categories: 1 },
+  basic: { cities: 3, categories: 3 },
+  silver: { cities: 5, categories: 5 },
+  gold: { cities: Infinity, categories: Infinity },
+};
 const CURRENT_YEAR = new Date().getFullYear();
 export default function LawyerOnboardingPage() {
   const dispatch = useDispatch();
@@ -63,7 +67,16 @@ export default function LawyerOnboardingPage() {
   });
 
 
+const [membershipTier, setMembershipTier] = useState("free");
+const [practiceLockedUntil, setPracticeLockedUntil] = useState(null);
 
+const planLimits = PLAN_LIMITS[membershipTier] || PLAN_LIMITS.free;
+
+const MAX_CITIES = planLimits.cities;
+const MAX_CATEGORIES = planLimits.categories;
+
+const isPracticeLocked =
+  practiceLockedUntil && new Date(practiceLockedUntil) > new Date();
   const [submittedProfileId, setSubmittedProfileId] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [documentFiles, setDocumentFiles] = useState({
@@ -142,7 +155,10 @@ export default function LawyerOnboardingPage() {
         const experienceRows = formatExperienceRows(
           existingRow?.experience_history
         );
-
+setMembershipTier(existingRow.membership_tier || "free");
+setPracticeLockedUntil(
+  existingRow.practice_selection_locked_until || null
+);
         setForm({
           ...documentPaths,
           id: existingRow?.id || "",
@@ -163,17 +179,16 @@ export default function LawyerOnboardingPage() {
               ? String(existingRow.total_experience_years)
               : "",
           cities: Array.isArray(existingRow?.cities)
-            ? existingRow.cities
-              .map(toStoredValue)
-              .filter(Boolean)
-              .slice(0, MAX_CITIES)
-            : [],
-          categories: Array.isArray(existingRow?.categories)
-            ? existingRow.categories
-              .map(toStoredValue)
-              .filter(Boolean)
-              .slice(0, MAX_CATEGORIES)
-            : [],
+  ? existingRow.cities
+      .map(toStoredValue)
+      .filter(Boolean)
+  : [],
+
+categories: Array.isArray(existingRow?.categories)
+  ? existingRow.categories
+      .map(toStoredValue)
+      .filter(Boolean)
+  : [],
           languages: Array.isArray(existingRow?.languages)
             ? existingRow.languages.map(toStoredValue).filter(Boolean)
             : [],
@@ -240,6 +255,7 @@ export default function LawyerOnboardingPage() {
   };
 
   const handleAddSelectItem = (field, value, maxAllowed) => {
+    if (isPracticeLocked) return;
     if (!value) return;
     const selectedItems = form[field] || [];
     if (selectedItems.includes(value)) return;
@@ -259,6 +275,7 @@ export default function LawyerOnboardingPage() {
   };
 
   const handleRemoveSelectItem = (field, value) => {
+    if (isPracticeLocked) return;
     setFormError("");
 
     setForm((prev) => ({
@@ -381,6 +398,11 @@ export default function LawyerOnboardingPage() {
     );
 
    if (completeLawyerProfile.fulfilled.match(result)) {
+    setPracticeLockedUntil(
+  result.payload.practice_selection_locked_until || null
+);
+
+setMembershipTier(result.payload.membership_tier || "free");
   if (!hasLawyerProfile) {
     setSubmittedProfileId(result.payload.id);
   } else {
@@ -503,6 +525,8 @@ export default function LawyerOnboardingPage() {
             maxCategories={MAX_CATEGORIES}
             handleAddSelectItem={handleAddSelectItem}
             handleRemoveSelectItem={handleRemoveSelectItem}
+            isPracticeLocked={isPracticeLocked}
+            
           />
 
           {/* SECTION 3: BAR STANDING, TENURE & LANGUAGES */}

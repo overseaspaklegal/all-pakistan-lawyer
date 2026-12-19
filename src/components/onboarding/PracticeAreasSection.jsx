@@ -5,17 +5,30 @@ export default function PracticeAreasSection({
   categories,
   maxCities,
   maxCategories,
+  isPracticeLocked,
   handleAddSelectItem,
   handleRemoveSelectItem,
 }) {
+  const cityLimit = Number.isFinite(maxCities) ? maxCities : "Unlimited";
+  const categoryLimit = Number.isFinite(maxCategories)
+    ? maxCategories
+    : "Unlimited";
+
   return (
     <section className="space-y-6">
       <div className="border-b border-[#ece7dc] pb-2">
         <h2 className="text-base font-bold uppercase tracking-wider text-[#0f766e]">
           2. Practice Cities & Legal Categories
-            <span className="text-red-600">*</span>
+          <span className="text-red-600">*</span>
         </h2>
       </div>
+
+      {isPracticeLocked && (
+        <p className="text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+          Cities and categories are locked for 7 days after saving.
+          Membership upgrade unlocks them.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Practice Cities */}
@@ -27,14 +40,14 @@ export default function PracticeAreasSection({
               </label>
 
               <span className="text-xs font-semibold text-[#0f766e]">
-                {form.cities.length} / {maxCities} selected
+                {form.cities.length} / {cityLimit} selected
               </span>
             </div>
 
             <div className="min-h-[38px] flex flex-wrap gap-2 mb-3">
               {form.cities.length === 0 ? (
                 <span className="text-xs text-[#6d7c85] italic self-center">
-                  No cities selected yet (choose up to 3 below)
+                  No cities selected yet
                 </span>
               ) : (
                 form.cities.map((city) => (
@@ -46,11 +59,12 @@ export default function PracticeAreasSection({
 
                     <button
                       type="button"
+                      disabled={isPracticeLocked}
                       onClick={() =>
                         handleRemoveSelectItem("cities", city)
                       }
                       aria-label={`Remove ${city}`}
-                      className="hover:text-red-200 font-bold cursor-pointer"
+                      className="hover:text-red-200 font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       ×
                     </button>
@@ -62,16 +76,20 @@ export default function PracticeAreasSection({
 
           <select
             value=""
-            disabled={form.cities.length >= maxCities}
+            disabled={
+              isPracticeLocked || form.cities.length >= maxCities
+            }
             onChange={(e) =>
               handleAddSelectItem("cities", e.target.value, maxCities)
             }
             className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm bg-white disabled:bg-gray-100 focus:outline-none focus:border-[#0f766e]"
           >
             <option value="">
-              {form.cities.length >= maxCities
-                ? "Maximum 3 cities selected"
-                : "+ Select a city to add..."}
+              {isPracticeLocked
+                ? "Cities locked"
+                : form.cities.length >= maxCities
+                  ? "Maximum cities selected"
+                  : "+ Select a city to add..."}
             </option>
 
             {cities
@@ -94,14 +112,14 @@ export default function PracticeAreasSection({
               </label>
 
               <span className="text-xs font-semibold text-[#9a6b00]">
-                {form.categories.length} / {maxCategories} selected
+                {form.categories.length} / {categoryLimit} selected
               </span>
             </div>
 
             <div className="min-h-[38px] flex flex-wrap gap-2 mb-3">
               {form.categories.length === 0 ? (
                 <span className="text-xs text-[#6d7c85] italic self-center">
-                  No categories selected yet (choose up to 5 below)
+                  No categories selected yet
                 </span>
               ) : (
                 form.categories.map((cat) => (
@@ -113,11 +131,12 @@ export default function PracticeAreasSection({
 
                     <button
                       type="button"
+                      disabled={isPracticeLocked}
                       onClick={() =>
                         handleRemoveSelectItem("categories", cat)
                       }
                       aria-label={`Remove ${cat}`}
-                      className="hover:text-red-200 font-bold cursor-pointer"
+                      className="hover:text-red-200 font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       ×
                     </button>
@@ -129,7 +148,10 @@ export default function PracticeAreasSection({
 
           <select
             value=""
-            disabled={form.categories.length >= maxCategories}
+            disabled={
+              isPracticeLocked ||
+              form.categories.length >= maxCategories
+            }
             onChange={(e) =>
               handleAddSelectItem(
                 "categories",
@@ -140,9 +162,11 @@ export default function PracticeAreasSection({
             className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm bg-white disabled:bg-gray-100 focus:outline-none focus:border-[#b47b00]"
           >
             <option value="">
-              {form.categories.length >= maxCategories
-                ? "Maximum 5 categories selected"
-                : "+ Select a legal category to add..."}
+              {isPracticeLocked
+                ? "Categories locked"
+                : form.categories.length >= maxCategories
+                  ? "Maximum categories selected"
+                  : "+ Select a legal category to add..."}
             </option>
 
             {categories
