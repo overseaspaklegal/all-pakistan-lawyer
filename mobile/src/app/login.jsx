@@ -196,19 +196,23 @@ const handleForgotPassword = async () => {
             </Pressable>
           </View>
 
-          <Pressable
-  onPress={handleForgotPassword}
-  disabled={loading || forgotLoading}
-  style={styles.forgotButton}
->
-  <Text style={styles.forgotText}>
-    {forgotLoading ? 'Sending...' : 'Forgot Password?'}
-  </Text>
-</Pressable>
+                   <Pressable
+            onPress={handleForgotPassword}
+            disabled={loading || forgotLoading}
+            style={styles.forgotButton}
+          >
+            <Text style={styles.forgotText}>
+              {forgotLoading ? 'Sending...' : 'Forgot Password?'}
+            </Text>
+          </Pressable>
 
-{forgotMessage ? (
-  <Text style={styles.successText}>{forgotMessage}</Text>
-) : null}
+          {forgotMessage !== '' && (
+            <Text style={styles.successText}>
+              {forgotMessage}
+            </Text>
+          )}
+
+
 
           <Pressable
             style={[styles.button, loading && styles.disabledButton]}

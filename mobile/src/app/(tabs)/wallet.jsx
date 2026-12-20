@@ -18,18 +18,15 @@ import { createPaymentSession } from '../../services/paymentService';
 export default function WalletScreen() {
   const dispatch = useDispatch();
   const router = useRouter();
-  const [customPoints, setCustomPoints] = useState('500');
   const lawyerId = useSelector(
     (state) => state.auth.lawyer?.id
   );
-
+const [purchasing, setPurchasing] = useState(false);
 
   const {
-    balance,
     bonusPoints,
     lockedPurchasedPoints,
     totalPoints,
-    isGoldMember,
     membershipTier,
     transactions,
     pendingPayment,
@@ -38,33 +35,31 @@ export default function WalletScreen() {
   } = useSelector((state) => state.wallet);
 
   const handlePurchase = async (purchaseType, points = null) => {
-    try {
-      const result = await createPaymentSession(purchaseType, points);
+  if (purchasing) return;
 
-      if (!result?.checkout_url) {
-        throw new Error('Checkout URL not received.');
-      }
+  try {
+    setPurchasing(true);
 
-      router.push({
-        pathname: '/payment-checkout',
-        params: {
-          checkoutUrl: result.checkout_url,
-          paymentRequestId: result.payment_request_id,
-        },
-      });
-    } catch (error) {
-      console.log('PAYMENT ERROR:', error);
+    const result = await createPaymentSession(purchaseType, points);
 
-      if (error.context) {
-        console.log(
-          'ERROR DETAILS:',
-          await error.context.clone().text()
-        );
-      }
-
-      Alert.alert('Payment Error', error.message);
+    if (!result?.checkout_url) {
+      throw new Error('Checkout URL not received.');
     }
-  };
+
+    router.push({
+      pathname: '/payment-checkout',
+      params: {
+        checkoutUrl: result.checkout_url,
+        paymentRequestId: result.payment_request_id,
+      },
+    });
+  } catch (error) {
+    console.log('PAYMENT ERROR:', error);
+    Alert.alert('Payment Error', error.message);
+  } finally {
+    setPurchasing(false);
+  }
+};
 
 
   useEffect(() => {
@@ -195,12 +190,11 @@ export default function WalletScreen() {
           <Text style={styles.balance}>
             {Number(totalPoints || 0).toLocaleString()}
           </Text>
-          {bonusPoints && (
-
-            <Text style={{ color: '#0f766e', fontSize: 13, marginTop: 5 }}>
-              Bonus Points: {Number(bonusPoints || 0).toLocaleString()}
-            </Text>
-          )}
+         {Number(bonusPoints) > 0 && (
+  <Text style={{ color: '#0f766e', fontSize: 13, marginTop: 5 }}>
+    Bonus Points: {Number(bonusPoints).toLocaleString()}
+  </Text>
+)}
 
           {lockedPurchasedPoints > 0 && (
             <Text style={{ color: '#64748b', fontSize: 12, marginTop: 3 }}>
@@ -218,60 +212,40 @@ export default function WalletScreen() {
         </Text>
 
         <View style={styles.packages}>
-          <View style={styles.package}>
-            <Text style={styles.packagePoints}>500 Points</Text>
-            <Text style={styles.packagePrice}>Rs. 500</Text>
-            <Pressable
-              style={styles.buyButton}
-              onPress={() => handlePurchase('points', 500)}
-            >
-              <Text style={styles.buyText}>Buy 500 Points</Text>
-            </Pressable>
-          </View>
+  <View style={styles.package}>
+    <Text style={styles.packagePoints}>500 Points</Text>
+    <Text style={styles.packagePrice}>Rs. 500</Text>
+    <Pressable
+      style={[styles.buyButton, purchasing && { opacity: 0.5 }]}
+      onPress={() => handlePurchase('points', 500)}
+      disabled={purchasing}
+    >
+      {purchasing ? (
+        <ActivityIndicator color="#ffffff" size="small" />
+      ) : (
+        <Text style={styles.buyText}>Buy 500 Points</Text>
+      )}
+    </Pressable>
+  </View>
 
-          <View style={styles.package}>
-            <Text style={styles.packagePoints}>1,000 Points</Text>
-            <Text style={styles.packagePrice}>Rs. 1,000</Text>
-            <Pressable
-              style={styles.buyButton}
-              onPress={() => handlePurchase('points', 1000)}
-            >
-              <Text style={styles.buyText}>Buy 1,000 Points</Text>
-            </Pressable>
-          </View>
-        </View>
+  <View style={styles.package}>
+    <Text style={styles.packagePoints}>1,000 Points</Text>
+    <Text style={styles.packagePrice}>Rs. 1,000</Text>
+    <Pressable
+      style={[styles.buyButton, purchasing && { opacity: 0.5 }]}
+      onPress={() => handlePurchase('points', 1000)}
+      disabled={purchasing}
+    >
+      {purchasing ? (
+        <ActivityIndicator color="#ffffff" size="small" />
+      ) : (
+        <Text style={styles.buyText}>Buy 1,000 Points</Text>
+      )}
+    </Pressable>
+  </View>
+</View>
       </View>
-      {/* <View style={{ marginTop: 16 }}>
-  <Text style={styles.sectionSubtitle}>
-    Need more points? Enter your custom quantity below.
-  </Text>
-
-  <TextInput
-    style={styles.customPointsInput}
-    value={customPoints}
-    onChangeText={(value) =>
-      setCustomPoints(value.replace(/[^0-9]/g, ''))
-    }
-    keyboardType="numeric"
-    placeholder="Enter points (minimum 500)"
-  />
-
-  <Text style={styles.packagePrice}>
-    Amount to Pay: Rs. {Number(customPoints || 0).toLocaleString()}
-  </Text>
-
-  <Pressable
-    style={[
-      styles.buyButton,
-      { marginTop: 10 },
-      Number(customPoints) < 500 && { opacity: 0.5 },
-    ]}
-    disabled={Number(customPoints) < 500}
-    onPress={() => handlePurchase('points', Number(customPoints))}
-  >
-    <Text style={styles.buyText}>Buy Custom Points</Text>
-  </Pressable>
-</View> */}
+   
       {/* Pending Payment */}
       {pendingPayment && (
         <View style={styles.pendingCard}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -17,7 +17,7 @@ import {
   fetchLeftover,
   fetchMy,
 } from "../../store/leeds/leedsSlice";
-
+import { supabase } from "../../lib/supabaseClient";
 const COLORS = {
   navy: "#142129",
   teal: "#0f766e",
@@ -30,7 +30,7 @@ const COLORS = {
 
 export default function ClientsScreen() {
   const dispatch = useDispatch();
-
+  const realtimeId = useId();
   const user = useSelector((state) => state.auth.user);
   const {
     leads,
@@ -39,20 +39,39 @@ export default function ClientsScreen() {
     loading,
     error,
   } = useSelector((state) => state.leads);
-const membershipTier = useSelector(
-  (state) => state.wallet.membershipTier
-);
+  const membershipTier = useSelector(
+    (state) => state.wallet.membershipTier
+  );
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState("recent");
   const [revealedIds, setRevealedIds] = useState([]);
   const [claimingLeadId, setClaimingLeadId] = useState(null);
   useEffect(() => {
+    if (!user?.id) return;
 
-    if (user?.id) {
-      dispatch(fetchLeads(user.id));
-      dispatch(fetchLeftover());
-      dispatch(fetchMy());
-    }
+    dispatch(fetchLeads(user.id));
+    dispatch(fetchLeftover());
+    dispatch(fetchMy());
+
+    const channel = supabase
+      .channel(`lawyer-leads-${user.id}-${realtimeId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "clients",
+        },
+        () => {
+          dispatch(fetchLeads(user.id));
+          dispatch(fetchLeftover());
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user?.id, dispatch]);
 
   const handleRefresh = async () => {
@@ -69,50 +88,50 @@ const membershipTier = useSelector(
     }
   };
 
- 
-const toggleReveal = async (id) => {
-  if (activeTab === "my" || claimingLeadId !== null) return;
 
-  try {
-    setClaimingLeadId(id);
+  const toggleReveal = async (id) => {
+    if (activeTab === "my" || claimingLeadId !== null) return;
 
-    await dispatch(claimLead(id)).unwrap();
+    try {
+      setClaimingLeadId(id);
 
-    setRevealedIds((previous) =>
-      previous.includes(id) ? previous : [...previous, id]
-    );
+      await dispatch(claimLead(id)).unwrap();
 
-  } catch (error) {
-    console.log("CLAIM LEAD ERROR:", error);
-
-    const message =
-      typeof error === 'string'
-        ? error
-        : error?.message || '';
-
-    if (
-      message.toLowerCase().includes('insufficient points') &&
-      membershipTier === 'free'
-    ) {
-      Alert.alert(
-        
-        "All bonus points have been used. Upgrade your membership to unlock premium features and continue using the app.",
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'View Plans',
-            onPress: () => router.push('/'),
-          },
-        ]
+      setRevealedIds((previous) =>
+        previous.includes(id) ? previous : [...previous, id]
       );
-    } else {
-      Alert.alert('Unable to Reveal Lead', message);
-    }
 
-  } finally {
-    setClaimingLeadId(null);
-  }
-};
+    } catch (error) {
+      console.log("CLAIM LEAD ERROR:", error);
+
+      const message =
+        typeof error === 'string'
+          ? error
+          : error?.message || '';
+
+      if (
+        message.toLowerCase().includes('insufficient points') &&
+        membershipTier === 'free'
+      ) {
+        Alert.alert(
+
+          "All bonus points have been used. Upgrade your membership to unlock premium features and continue using the app.",
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'View Plans',
+              onPress: () => router.push('/'),
+            },
+          ]
+        );
+      } else {
+        Alert.alert('Unable to Reveal Lead', message);
+      }
+
+    } finally {
+      setClaimingLeadId(null);
+    }
+  };
 
 
   const openWhatsApp = (phone) => {
@@ -164,20 +183,29 @@ const toggleReveal = async (id) => {
                 : item.masked_phone || "Number unavailable"}
             </Text>
           </View>
-          {claimingLeadId === item.client_id ? (
-  <ActivityIndicator size="small" color="#ffffff" />
-) : isRevealed ? (
-  <Text style={styles.revealText}>Revealed</Text>
-) : (
-  <View style={styles.revealContent}>
-    <Text style={styles.revealText}>Reveal</Text>
-    <Text style={styles.revealPoints}>
-      {new Date(item.created_at).getTime() >=
-      Date.now() - 24 * 60 * 60 * 1000 ? '50' : '30'}
-    </Text>
-    <Text style={styles.revealPts}>pts</Text>
-  </View>
-)}
+
+          <Pressable
+            style={styles.revealButton}
+            onPress={() => toggleReveal(item.client_id)}
+            disabled={claimingLeadId !== null || isRevealed}
+          >
+            {claimingLeadId === item.client_id ? (
+              <ActivityIndicator size="small" color="#ffffff" />
+            ) : isRevealed ? (
+              <Text style={styles.revealText}>Revealed</Text>
+            ) : (
+              <View style={styles.revealContent}>
+                <Text style={styles.revealText}>Reveal</Text>
+                <Text style={styles.revealPoints}>
+                  {new Date(item.created_at).getTime() >=
+                    Date.now() - 24 * 60 * 60 * 1000
+                    ? '50'
+                    : '30'}
+                </Text>
+                <Text style={styles.revealPts}>pts</Text>
+              </View>
+            )}
+          </Pressable>
 
         </View>
         {isRevealed && item.phone && (
@@ -212,16 +240,6 @@ const toggleReveal = async (id) => {
           <Text style={styles.countLabel}>Leads</Text>
         </View>
       </View>
-
-      {/* <View style={styles.infoCard}>
-        <Text style={styles.infoTitle}>
-          Your Matching Leads
-        </Text>
-        <Text style={styles.infoDescription}>
-          Leads are based on your selected cities and
-          practice areas.
-        </Text>
-      </View> */}
 
       {loading && leads.length === 0 ? (
         <View style={styles.center}>
@@ -422,13 +440,13 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   revealButton: {
-    backgroundColor: COLORS.teal,
+    backgroundColor: COLORS.navy,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
   },
   revealText: {
-    color: COLORS.navy,
+    color: COLORS.white,
     fontSize: 12,
     fontWeight: "700",
   },
@@ -520,24 +538,24 @@ const styles = StyleSheet.create({
     color: "#ffffff",
   },
   disabledButton: {
-  opacity: 0.6,
-},
-revealContent: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 2,
-},
+    opacity: 0.6,
+  },
+  revealContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
 
-revealPoints: {
-  color: '#C6A56A',
-  fontSize: 10,
-  fontWeight: '700',
-},
+  revealPoints: {
+    color: '#C6A56A',
+    fontSize: 10,
+    fontWeight: '700',
+  },
 
-revealPts: {
-  color: '#C6A56A',
-  fontSize: 9,
-  fontWeight: '500',
-},
+  revealPts: {
+    color: '#C6A56A',
+    fontSize: 9,
+    fontWeight: '500',
+  },
 });

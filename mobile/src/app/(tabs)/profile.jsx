@@ -7,11 +7,14 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
-  membership_tier,
-status,
+  Alert
+ 
 } from "react-native";
+import { useRouter } from 'expo-router';
 import { useDispatch, useSelector } from "react-redux";
 import { fetchMyProfile } from "@/features/lawyers/lawyersSlice";
+import { supabase } from '../../lib/supabaseClient';
+import { signOutUser } from '../../features/auth/authSlice';
 
 function Section({ title, children }) {
   return (
@@ -73,7 +76,7 @@ function formatLabel(value) {
 
 export default function ProfileScreen() {
   const dispatch = useDispatch();
-
+const router = useRouter();
   const { user } = useSelector((state) => state.auth);
   const { profile, loading, error } = useSelector((state) => state.lawyers);
 
@@ -130,8 +133,10 @@ export default function ProfileScreen() {
     languages = [],
     bio,
     chamber_address,
-    is_gold_member,
+    
     is_trusted,
+     membership_tier,
+  status,
   } = profile;
 
   const name = full_name || "Advocate";
@@ -169,6 +174,20 @@ export default function ProfileScreen() {
     { label: "Chambers Address", value: chamber_address },
   ].filter((item) => Boolean(item.value));
 
+
+ const handleLogout = async () => {
+  try {
+    await dispatch(signOutUser()).unwrap();
+
+    router.replace('/login');
+
+  } catch (error) {
+    Alert.alert(
+      'Logout Failed',
+      error || 'Unable to logout. Please try again.'
+    );
+  }
+};
   return (
     <ScrollView
       style={styles.screen}
@@ -185,11 +204,14 @@ export default function ProfileScreen() {
                 <Text style={styles.verifiedText}>✓ Verified</Text>
               </View>
             )}
-            {is_gold_member && (
-              <View style={styles.goldChip}>
-                <Text style={styles.goldText}>★ Senior</Text>
-              </View>
-            )}
+
+            <Pressable
+              style={styles.goldChip}
+              onPress={handleLogout}
+            >
+              <Text style={styles.goldText}>Logout</Text>
+            </Pressable>
+
           </View>
         </View>
       </View>
@@ -206,53 +228,53 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.nameStatusRow}>
-  <View style={styles.nameInfo}>
-    <Text style={styles.name}>{name}</Text>
+            <View style={styles.nameInfo}>
+              <Text style={styles.name}>{name}</Text>
 
-    <View
-      style={[
-        styles.planBadge,
-        {
-          backgroundColor:
-            membership_tier === 'gold' ? '#FFF5DC' :
-            membership_tier === 'silver' ? '#EEF1F5' :
-            membership_tier === 'basic' ? '#E8F1FF' : '#F1F5F9',
-        },
-      ]}
-    >
-      <Text
-        style={[
-          styles.planText,
-          {
-            color:
-              membership_tier === 'gold' ? '#A87918' :
-              membership_tier === 'silver' ? '#64748B' :
-              membership_tier === 'basic' ? '#2563EB' : '#64748B',
-          },
-        ]}
-      >
-        {(membership_tier || 'free').toUpperCase()} PLAN
-      </Text>
-    </View>
-  </View>
+              <View
+                style={[
+                  styles.planBadge,
+                  {
+                    backgroundColor:
+                      membership_tier === 'gold' ? '#FFF5DC' :
+                        membership_tier === 'silver' ? '#EEF1F5' :
+                          membership_tier === 'basic' ? '#E8F1FF' : '#F1F5F9',
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.planText,
+                    {
+                      color:
+                        membership_tier === 'gold' ? '#A87918' :
+                          membership_tier === 'silver' ? '#64748B' :
+                            membership_tier === 'basic' ? '#2563EB' : '#64748B',
+                    },
+                  ]}
+                >
+                  {(membership_tier || 'free').toUpperCase()} PLAN
+                </Text>
+              </View>
+            </View>
 
-  <View style={styles.profileStatus}>
-    <View
-      style={[
-        styles.statusDot,
-        {
-          backgroundColor:
-            status === 'active' ? '#16A34A' :
-            status === 'suspended' ? '#DC2626' :
-            '#F59E0B',
-        },
-      ]}
-    />
-    <Text style={styles.statusText}>
-      {formatLabel(status || 'inactive')}
-    </Text>
-  </View>
-</View>
+            <View style={styles.profileStatus}>
+              <View
+                style={[
+                  styles.statusDot,
+                  {
+                    backgroundColor:
+                      status === 'active' ? '#16A34A' :
+                        status === 'suspended' ? '#DC2626' :
+                          '#F59E0B',
+                  },
+                ]}
+              />
+              <Text style={styles.statusText}>
+                {formatLabel(status || 'inactive')}
+              </Text>
+            </View>
+          </View>
 
           {court_type ? (
             <View style={styles.courtBadge}>
@@ -342,7 +364,7 @@ export default function ProfileScreen() {
                 style={[
                   styles.timelineItem,
                   index === experience_history.length - 1 &&
-                    styles.timelineItemLast,
+                  styles.timelineItemLast,
                 ]}
               >
                 <View style={styles.timelineDot} />
@@ -702,47 +724,47 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   nameStatusRow: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'flex-start',
-  gap: 8,
-  marginTop: 14,
-},
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 14,
+  },
 
-nameInfo: {
-  flex: 1,
-},
+  nameInfo: {
+    flex: 1,
+  },
 
-planBadge: {
-  alignSelf: 'flex-start',
-  paddingHorizontal: 9,
-  paddingVertical: 4,
-  borderRadius: 6,
-  marginTop: 6,
-},
+  planBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginTop: 6,
+  },
 
-planText: {
-  fontSize: 10,
-  fontWeight: '800',
-  letterSpacing: 0.5,
-},
+  planText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
 
-profileStatus: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 5,
-  marginTop: 23,
-},
+  profileStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 23,
+  },
 
-statusDot: {
-  width: 7,
-  height: 7,
-  borderRadius: 4,
-},
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
 
-statusText: {
-  color: THEME.mutedText,
-  fontSize: 11,
-  fontWeight: '700',
-},
+  statusText: {
+    color: THEME.mutedText,
+    fontSize: 11,
+    fontWeight: '700',
+  },
 });
