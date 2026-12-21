@@ -61,10 +61,10 @@ const sections = [
         <p className="mt-3">
           <strong>Email:</strong>{" "}
           <a
-            href="mailto:overseaspaklegal@gmail.com"
+            href="mailto:allpakistanlawyers@gmail.com"
             className="text-[#c6a56a] hover:underline"
           >
-            overseaspaklegal@gmail.com
+            allpakistanlawyers@gmail.com
           </a>
         </p>
         <p>

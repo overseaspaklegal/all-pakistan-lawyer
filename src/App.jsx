@@ -11,6 +11,7 @@ import LawyerOnboarding from "./pages/LawyerOnboarding";
 import LawyerProfilePage from "./pages/LawyerProfile";
 import PasswordReset from "./pages/PasswordReset";
 import ContactUsPage from "./pages/ContactPage";
+import ForLawyersPage from "./pages/ForLawyersPage";
 export default function App() {
   return (
     <>
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/password-reset" element={<PasswordReset />} />
           <Route path="/contact" element={<ContactUsPage />} />
+          <Route path="/for-lawyers" element={<ForLawyersPage />} />
         </Route>
       </Routes>
       <WhatsAppButton />

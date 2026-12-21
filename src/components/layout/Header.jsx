@@ -16,7 +16,7 @@ import Brand from "../brand/Brand";
 const links = [
   { label: "Home", href: "/" },
   { label: "Lawyers directory", href: "/lawyers-directory" },
-  { label: "Find a Lawyer", href: "/find-lawyer" },
+  // { label: "Find a Lawyer", href: "/find-lawyer" },  
   { label: "For Lawyers", href: "/for-lawyers" },
   { label: "Contact us", href: "/contact" },
 ];
