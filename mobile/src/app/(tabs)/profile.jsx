@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -7,14 +7,29 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
-  Alert
- 
+  Alert,
 } from "react-native";
-import { useRouter } from 'expo-router';
+import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchMyProfile } from "@/features/lawyers/lawyersSlice";
-import { supabase } from '../../lib/supabaseClient';
-import { signOutUser } from '../../features/auth/authSlice';
+import { signOutUser } from "../../features/auth/authSlice";
+
+const THEME = {
+  bg: "#F8FAFC",
+  white: "#FFFFFF",
+  navy: "#101F32",
+  navyLight: "#1B314D",
+  gold: "#C6A56A",
+  goldBg: "rgba(198, 165, 106, 0.14)",
+  goldBorder: "rgba(198, 165, 106, 0.4)",
+  slateText: "#334155",
+  mutedText: "#64748B",
+  lightSlate: "#CBD5E1",
+  border: "#E2E8F0",
+  verifiedText: "#059669",
+  verifiedBg: "rgba(52, 211, 153, 0.14)",
+  danger: "#DC2626",
+};
 
 function Section({ title, children }) {
   return (
@@ -47,16 +62,10 @@ function PillGroup({ items, variant = "navy" }) {
       {items.map((item, idx) => (
         <View
           key={`${item}-${idx}`}
-          style={[
-            styles.pill,
-            variant === "soft" && styles.pillSoft,
-          ]}
+          style={[styles.pill, variant === "soft" && styles.pillSoft]}
         >
           <Text
-            style={[
-              styles.pillText,
-              variant === "soft" && styles.pillSoftText,
-            ]}
+            style={[styles.pillText, variant === "soft" && styles.pillSoftText]}
           >
             {formatLabel(item)}
           </Text>
@@ -74,11 +83,36 @@ function formatLabel(value) {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+function getPlanStyle(tier) {
+  switch (tier) {
+    case "gold":
+      return { bg: "#FFF5DC", color: "#A87918" };
+    case "silver":
+      return { bg: "#EEF1F5", color: "#64748B" };
+    case "basic":
+      return { bg: "#E8F1FF", color: "#2563EB" };
+    default:
+      return { bg: "#F1F5F9", color: "#64748B" };
+  }
+}
+
+function getStatusColor(status) {
+  switch (status) {
+    case "active":
+      return "#16A34A";
+    case "suspended":
+      return "#DC2626";
+    default:
+      return "#F59E0B";
+  }
+}
+
 export default function ProfileScreen() {
   const dispatch = useDispatch();
-const router = useRouter();
+  const router = useRouter();
   const { user } = useSelector((state) => state.auth);
   const { profile, loading, error } = useSelector((state) => state.lawyers);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     if (user?.id) {
@@ -120,7 +154,7 @@ const router = useRouter();
   }
 
   const {
-    full_name,
+    name = name || "Advocate",
     avatar_url,
     court_type,
     gender,
@@ -133,20 +167,21 @@ const router = useRouter();
     languages = [],
     bio,
     chamber_address,
-    
     is_trusted,
-     membership_tier,
-  status,
+    membership_tier,
+    status,
   } = profile;
 
-  const name = full_name || "Advocate";
-
+   
   const initials = name
     .split(" ")
     .map((word) => word[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  const planStyle = getPlanStyle(membership_tier);
+  const statusColor = getStatusColor(status);
 
   const stats = [
     {
@@ -174,117 +209,109 @@ const router = useRouter();
     { label: "Chambers Address", value: chamber_address },
   ].filter((item) => Boolean(item.value));
 
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
 
- const handleLogout = async () => {
-  try {
-    await dispatch(signOutUser()).unwrap();
+    try {
+      setIsLoggingOut(true);
+      await dispatch(signOutUser()).unwrap();
+      router.replace("/login");
+    } catch (err) {
+      setIsLoggingOut(false);
+      Alert.alert(
+        "Logout Failed",
+        err || "Unable to logout. Please try again."
+      );
+    }
+  };
 
-    router.replace('/login');
-
-  } catch (error) {
-    Alert.alert(
-      'Logout Failed',
-      error || 'Unable to logout. Please try again.'
-    );
-  }
-};
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Navy Brand Top Header */}
+      {/* Premium Brand Header */}
       <View style={styles.navyHeader}>
-        <View style={styles.brandRow}>
-          <Text style={styles.brandMark}>APL</Text>
-          <View style={styles.statusRow}>
-            {is_trusted && (
-              <View style={styles.verifiedChip}>
-                <Text style={styles.verifiedText}>✓ Verified</Text>
-              </View>
-            )}
-
-            <Pressable
-              style={styles.goldChip}
-              onPress={handleLogout}
-            >
-              <Text style={styles.goldText}>Logout</Text>
-            </Pressable>
-
+        <View style={styles.brandCenterBox}>
+          <View style={styles.brandLogoBox}>
+            <Text style={styles.brandMark}>APL</Text>
           </View>
+
+          <Text style={styles.brandTitle}>ALL PAKISTAN LAWYERS</Text>
+          <Text style={styles.brandSubtitle}>
+            YOUR PROFESSIONAL LEGAL NETWORK
+          </Text>
         </View>
+
+        <Pressable
+          style={[styles.logoutButton, isLoggingOut && { opacity: 0.7 }]}
+          onPress={handleLogout}
+          disabled={isLoggingOut}
+        >
+          {isLoggingOut ? (
+            <ActivityIndicator size="small" color={THEME.gold} />
+          ) : (
+            <Text style={styles.logoutText}>Logout</Text>
+          )}
+        </Pressable>
       </View>
 
-      {/* Main Identity Card overlapping Navy Header */}
+      {/* Main Content Overlapping Navy Header */}
       <View style={styles.body}>
         <View style={styles.identityCard}>
-          <View style={styles.avatarContainer}>
-            {avatar_url ? (
-              <Image source={{ uri: avatar_url }} style={styles.avatarImg} />
-            ) : (
-              <Text style={styles.initials}>{initials}</Text>
-            )}
-          </View>
+          <View style={styles.identityTop}>
+            <View style={styles.avatarContainer}>
+              {avatar_url ? (
+                <Image source={{ uri: avatar_url }} style={styles.avatarImg} />
+              ) : (
+                <Text style={styles.initials}>{initials}</Text>
+              )}
+            </View>
 
-          <View style={styles.nameStatusRow}>
-            <View style={styles.nameInfo}>
-              <Text style={styles.name}>{name}</Text>
+            <View style={styles.identityInfo}>
+              <Text style={styles.name} numberOfLines={2}>
+                {name}
+              </Text>
 
-              <View
-                style={[
-                  styles.planBadge,
-                  {
-                    backgroundColor:
-                      membership_tier === 'gold' ? '#FFF5DC' :
-                        membership_tier === 'silver' ? '#EEF1F5' :
-                          membership_tier === 'basic' ? '#E8F1FF' : '#F1F5F9',
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.planText,
-                    {
-                      color:
-                        membership_tier === 'gold' ? '#A87918' :
-                          membership_tier === 'silver' ? '#64748B' :
-                            membership_tier === 'basic' ? '#2563EB' : '#64748B',
-                    },
-                  ]}
+              <View style={styles.metaRow}>
+                <View
+                  style={[styles.planBadge, { backgroundColor: planStyle.bg }]}
                 >
-                  {(membership_tier || 'free').toUpperCase()} PLAN
-                </Text>
+                  <Text style={[styles.planText, { color: planStyle.color }]}>
+                    {(membership_tier || "free").toUpperCase()} PLAN
+                  </Text>
+                </View>
+
+                <View style={styles.profileStatus}>
+                  <View
+                    style={[styles.statusDot, { backgroundColor: statusColor }]}
+                  />
+                  <Text style={styles.statusText}>
+                    {formatLabel(status || "inactive")}
+                  </Text>
+                </View>
               </View>
             </View>
-
-            <View style={styles.profileStatus}>
-              <View
-                style={[
-                  styles.statusDot,
-                  {
-                    backgroundColor:
-                      status === 'active' ? '#16A34A' :
-                        status === 'suspended' ? '#DC2626' :
-                          '#F59E0B',
-                  },
-                ]}
-              />
-              <Text style={styles.statusText}>
-                {formatLabel(status || 'inactive')}
-              </Text>
-            </View>
           </View>
 
-          {court_type ? (
-            <View style={styles.courtBadge}>
-              <Text style={styles.courtBadgeText}>
-                {formatLabel(court_type)}
-              </Text>
-            </View>
-          ) : null}
+          {(court_type || is_trusted) && (
+            <View style={styles.identityBadges}>
+              {court_type ? (
+                <View style={styles.courtBadge}>
+                  <Text style={styles.courtBadgeText}>
+                    {formatLabel(court_type)}
+                  </Text>
+                </View>
+              ) : null}
 
-          <PillGroup items={categories} variant="navy" />
+              {is_trusted ? (
+                <View style={styles.verifiedChip}>
+                  <Text style={styles.verifiedText}>Verified Advocate</Text>
+                </View>
+              ) : null}
+            </View>
+          )}
 
           {/* 3-Column Stats Bar */}
           <View style={styles.metricStrip}>
@@ -311,7 +338,13 @@ const router = useRouter();
             {bio || "No professional biography provided."}
           </Text>
         </Section>
-
+       
+        {/* Practice Cities */}
+        {categories.length > 0 && (
+          <Section title="Practice Areas">
+            <PillGroup items={categories} variant="soft" />
+          </Section>
+        )}
         {/* Practice Cities */}
         {cities.length > 0 && (
           <Section title="Practice Cities">
@@ -336,7 +369,7 @@ const router = useRouter();
           <Section title="Education">
             {education.map((item, index) => (
               <View
-                key={index}
+                key={`${item.degree}-${index}`}
                 style={[
                   styles.timelineItem,
                   index === education.length - 1 && styles.timelineItemLast,
@@ -360,11 +393,11 @@ const router = useRouter();
           <Section title="Experience">
             {experience_history.map((item, index) => (
               <View
-                key={index}
+                key={`${item.role}-${index}`}
                 style={[
                   styles.timelineItem,
                   index === experience_history.length - 1 &&
-                  styles.timelineItemLast,
+                    styles.timelineItemLast,
                 ]}
               >
                 <View style={styles.timelineDot} />
@@ -380,28 +413,11 @@ const router = useRouter();
           </Section>
         )}
 
-        <View style={{ height: 32 }} />
+        <View style={{ height: 24 }} />
       </View>
     </ScrollView>
   );
 }
-
-const THEME = {
-  bg: "#F8FAFC",
-  white: "#FFFFFF",
-  navy: "#101F32",
-  navyLight: "#1B314D",
-  gold: "#C6A56A",
-  goldBg: "rgba(198, 165, 106, 0.14)",
-  goldBorder: "rgba(198, 165, 106, 0.4)",
-  slateText: "#334155",
-  mutedText: "#64748B",
-  lightSlate: "#CBD5E1",
-  border: "#E2E8F0",
-  verifiedText: "#34D399",
-  verifiedBg: "rgba(52, 211, 153, 0.14)",
-  danger: "#DC2626",
-};
 
 const styles = StyleSheet.create({
   screen: {
@@ -422,56 +438,71 @@ const styles = StyleSheet.create({
   // Top Navy Banner
   navyHeader: {
     backgroundColor: THEME.navy,
-    paddingTop: 54,
+    paddingTop: 48,
     paddingHorizontal: 20,
-    paddingBottom: 68,
-  },
-  brandRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    paddingBottom: 76,
     alignItems: "center",
+    position: "relative",
+    borderBottomWidth: 2,
+    borderBottomColor: THEME.goldBorder,
+  },
+  brandCenterBox: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brandLogoBox: {
+    width: 66,
+    height: 58,
+    borderWidth: 1.5,
+    borderColor: THEME.gold,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: THEME.navyLight,
+    marginBottom: 10,
   },
   brandMark: {
     color: THEME.gold,
-    fontSize: 18,
+    fontSize: 24,
+    fontWeight: "900",
+    letterSpacing: 2,
+  },
+  brandTitle: {
+    color: THEME.white,
+    fontSize: 14,
     fontWeight: "800",
     letterSpacing: 1.5,
   },
-  statusRow: {
-    flexDirection: "row",
-    gap: 8,
+  brandSubtitle: {
+    color: THEME.lightSlate,
+    fontSize: 9,
+    letterSpacing: 1.2,
+    marginTop: 5,
   },
-  verifiedChip: {
-    backgroundColor: THEME.verifiedBg,
-    borderWidth: 1,
-    borderColor: "rgba(52, 211, 153, 0.35)",
+  logoutButton: {
+    position: "absolute",
+    right: 18,
+    top: 52,
+    minWidth: 66,
+    minHeight: 32,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  verifiedText: {
-    color: THEME.verifiedText,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  goldChip: {
-    backgroundColor: THEME.goldBg,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: THEME.goldBorder,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
+    backgroundColor: THEME.goldBg,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  goldText: {
+  logoutText: {
     color: THEME.gold,
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "800",
   },
 
   // Body Container
   body: {
     paddingHorizontal: 16,
-    marginTop: -46,
+    marginTop: -48,
   },
 
   // Identity Card
@@ -484,21 +515,26 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     shadowColor: THEME.navy,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  identityTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
   },
   avatarContainer: {
-    width: 84,
-    height: 84,
-    borderRadius: 22,
+    width: 78,
+    height: 78,
+    borderRadius: 18,
     backgroundColor: THEME.navy,
-    borderWidth: 3,
+    borderWidth: 2,
     borderColor: THEME.gold,
-    marginTop: -54,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+    flexShrink: 0,
   },
   avatarImg: {
     width: "100%",
@@ -506,31 +542,95 @@ const styles = StyleSheet.create({
   },
   initials: {
     color: THEME.gold,
-    fontSize: 26,
+    fontSize: 25,
     fontWeight: "800",
     letterSpacing: 1,
   },
+  identityInfo: {
+    flex: 1,
+  },
   name: {
     color: THEME.navy,
-    fontSize: 23,
-    fontWeight: "800",
+    fontSize: 20,
+    fontWeight: "900",
     letterSpacing: -0.3,
-    marginTop: 14,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 10,
+    marginTop: 8,
+  },
+  planBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  planText: {
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 0.6,
+  },
+  profileStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  statusText: {
+    color: THEME.mutedText,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  identityBadges: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: THEME.border,
   },
   courtBadge: {
-    alignSelf: "flex-start",
     backgroundColor: THEME.goldBg,
     borderWidth: 1,
     borderColor: THEME.goldBorder,
     paddingHorizontal: 11,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: 8,
-    marginTop: 8,
   },
   courtBadgeText: {
     color: THEME.navy,
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  verifiedChip: {
+    backgroundColor: THEME.verifiedBg,
+    borderWidth: 1,
+    borderColor: "rgba(52, 211, 153, 0.35)",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  verifiedText: {
+    color: THEME.verifiedText,
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  practiceBlock: {
+    marginTop: 16,
+  },
+  badgeHeading: {
+    color: THEME.mutedText,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
   },
 
   // Pills
@@ -538,7 +638,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    marginTop: 14,
+    marginTop: 10,
   },
   pill: {
     backgroundColor: THEME.navy,
@@ -568,7 +668,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: THEME.border,
     marginTop: 18,
-    paddingVertical: 12,
+    paddingVertical: 13,
   },
   metricCell: {
     flex: 1,
@@ -619,7 +719,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   bioText: {
-    color: THEME.mutedText,
+    color: THEME.slateText,
     fontSize: 14,
     lineHeight: 22,
   },
@@ -722,49 +822,5 @@ const styles = StyleSheet.create({
     color: THEME.white,
     fontSize: 13,
     fontWeight: "700",
-  },
-  nameStatusRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: 8,
-    marginTop: 14,
-  },
-
-  nameInfo: {
-    flex: 1,
-  },
-
-  planBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 6,
-    marginTop: 6,
-  },
-
-  planText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-
-  profileStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 23,
-  },
-
-  statusDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-
-  statusText: {
-    color: THEME.mutedText,
-    fontSize: 11,
-    fontWeight: '700',
   },
 });

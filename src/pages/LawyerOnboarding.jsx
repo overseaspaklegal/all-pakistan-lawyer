@@ -43,6 +43,13 @@ export default function LawyerOnboardingPage() {
   const { loading: saving, error: saveError } = useSelector(
     (state) => state.lawyers,
   );
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [form, setForm] = useState({
     id: "",
     name: "",
@@ -67,16 +74,18 @@ export default function LawyerOnboardingPage() {
   });
 
 
-const [membershipTier, setMembershipTier] = useState("free");
-const [practiceLockedUntil, setPracticeLockedUntil] = useState(null);
+  const [membershipTier, setMembershipTier] = useState("free");
+  const [practiceLockedUntil, setPracticeLockedUntil] = useState(null);
 
-const planLimits = PLAN_LIMITS[membershipTier] || PLAN_LIMITS.free;
+  const planLimits = PLAN_LIMITS[membershipTier] || PLAN_LIMITS.free;
 
-const MAX_CITIES = planLimits.cities;
-const MAX_CATEGORIES = planLimits.categories;
+  const MAX_CITIES = planLimits.cities;
+  const MAX_CATEGORIES = planLimits.categories;
 
-const isPracticeLocked =
-  practiceLockedUntil && new Date(practiceLockedUntil) > new Date();
+  const isPracticeLocked =
+  membershipTier === "free" &&
+  practiceLockedUntil &&
+  new Date(practiceLockedUntil) > new Date();
   const [submittedProfileId, setSubmittedProfileId] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [documentFiles, setDocumentFiles] = useState({
@@ -155,10 +164,10 @@ const isPracticeLocked =
         const experienceRows = formatExperienceRows(
           existingRow?.experience_history
         );
-setMembershipTier(existingRow.membership_tier || "free");
-setPracticeLockedUntil(
-  existingRow.practice_selection_locked_until || null
-);
+        setMembershipTier(existingRow.membership_tier || "free");
+        setPracticeLockedUntil(
+          existingRow.practice_selection_locked_until || null
+        );
         setForm({
           ...documentPaths,
           id: existingRow?.id || "",
@@ -179,16 +188,16 @@ setPracticeLockedUntil(
               ? String(existingRow.total_experience_years)
               : "",
           cities: Array.isArray(existingRow?.cities)
-  ? existingRow.cities
-      .map(toStoredValue)
-      .filter(Boolean)
-  : [],
+            ? existingRow.cities
+              .map(toStoredValue)
+              .filter(Boolean)
+            : [],
 
-categories: Array.isArray(existingRow?.categories)
-  ? existingRow.categories
-      .map(toStoredValue)
-      .filter(Boolean)
-  : [],
+          categories: Array.isArray(existingRow?.categories)
+            ? existingRow.categories
+              .map(toStoredValue)
+              .filter(Boolean)
+            : [],
           languages: Array.isArray(existingRow?.languages)
             ? existingRow.languages.map(toStoredValue).filter(Boolean)
             : [],
@@ -397,23 +406,23 @@ categories: Array.isArray(existingRow?.categories)
       }),
     );
 
-   if (completeLawyerProfile.fulfilled.match(result)) {
-    setPracticeLockedUntil(
-  result.payload.practice_selection_locked_until || null
-);
+    if (completeLawyerProfile.fulfilled.match(result)) {
+      setPracticeLockedUntil(
+        result.payload.practice_selection_locked_until || null
+      );
 
-setMembershipTier(result.payload.membership_tier || "free");
-  if (!hasLawyerProfile) {
-    setSubmittedProfileId(result.payload.id);
-  } else {
-    await dispatch(fetchCurrentSession());
-    navigate(`/lawyer/profile/${result.payload.id}`, {
-      replace: true,
-    });
-  }
-} else {
-  topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
+      setMembershipTier(result.payload.membership_tier || "free");
+      if (!hasLawyerProfile) {
+        setSubmittedProfileId(result.payload.id);
+      } else {
+        await dispatch(fetchCurrentSession());
+        navigate(`/lawyer/profile/${result.payload.id}`, {
+          replace: true,
+        });
+      }
+    } else {
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
   if (authLoading || loadingRow) {
     return (
@@ -457,6 +466,43 @@ setMembershipTier(result.payload.membership_tier || "free");
     }));
   };
 
+  const handlePasswordUpdate = async () => {
+    setPasswordError("");
+    setPasswordMessage("");
+
+    if (newPassword.length < 8) {
+      setPasswordError("Password must be at least 8 characters.");
+      return;
+    }
+
+    if (newPassword.length > 72) {
+      setPasswordError("Password cannot exceed 72 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    try {
+      setPasswordLoading(true);
+
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (error) throw error;
+
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setPasswordMessage("Password updated successfully.");
+    } catch (error) {
+      setPasswordError(error.message || "Unable to update password.");
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
   return (
     <div
       ref={topRef}
@@ -526,7 +572,7 @@ setMembershipTier(result.payload.membership_tier || "free");
             handleAddSelectItem={handleAddSelectItem}
             handleRemoveSelectItem={handleRemoveSelectItem}
             isPracticeLocked={isPracticeLocked}
-            
+
           />
 
           {/* SECTION 3: BAR STANDING, TENURE & LANGUAGES */}
@@ -583,13 +629,99 @@ setMembershipTier(result.payload.membership_tier || "free");
                 : "Verify & Publish Profile"}
             </button>
           </div>
+          {hasLawyerProfile && (
+            <section className="pt-8 border-t border-[#ece7dc]">
+              <h2 className="text-lg font-bold text-[#142129]">
+                Update Password
+              </h2>
+
+              <p className="text-sm text-[#64748b] mt-1 mb-5">
+                Change your account password securely.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-sm font-semibold mb-2">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showNewPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Enter new password"
+                      minLength={8}
+                      maxLength={72}
+                      autoComplete="new-password"
+                      className="w-full border border-[#d7dce0] rounded-xl px-4 py-3 pr-16 outline-none focus:border-[#0f766e]"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#0f766e]"
+                    >
+                      {showNewPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold mb-2">
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      placeholder="Confirm new password"
+                      minLength={8}
+                      maxLength={72}
+                      autoComplete="new-password"
+                      className="w-full border border-[#d7dce0] rounded-xl px-4 py-3 outline-none focus:border-[#0f766e]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#0f766e]"
+                    >
+                      {showConfirmPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {passwordError && (
+                <p className="text-sm text-red-600 mt-3">
+                  {passwordError}
+                </p>
+              )}
+
+              {passwordMessage && (
+                <p className="text-sm text-green-600 mt-3">
+                  {passwordMessage}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={handlePasswordUpdate}
+                disabled={passwordLoading || !newPassword || !confirmNewPassword}
+                className="mt-5 px-6 py-3 rounded-xl bg-[#142129] hover:bg-[#203b50] text-white text-sm font-semibold disabled:opacity-50"
+              >
+                {passwordLoading ? "Updating..." : "Update Password"}
+              </button>
+            </section>
+          )}
         </form>
       </div>
       <ProfileReviewModal
         isOpen={Boolean(submittedProfileId)}
         onClose={handleCloseSuccessModal}
-      
+
       />
+
     </div>
   );
 }

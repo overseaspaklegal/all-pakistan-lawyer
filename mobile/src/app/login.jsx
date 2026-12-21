@@ -72,7 +72,7 @@ const handleForgotPassword = async () => {
     const { error } = await supabase.auth.resetPasswordForEmail(
       cleanEmail,
       {
-        redirectTo: `${process.env.EXPO_PUBLIC_WEBSITE_URL}/reset-password`,
+        redirectTo: `${process.env.EXPO_PUBLIC_WEBSITE_URL}/password-reset`,
       }
     );
 

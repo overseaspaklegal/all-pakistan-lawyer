@@ -29,7 +29,7 @@ const [purchasing, setPurchasing] = useState(false);
     totalPoints,
     membershipTier,
     transactions,
-    pendingPayment,
+   
     loading,
     error,
   } = useSelector((state) => state.wallet);
@@ -246,27 +246,7 @@ const [purchasing, setPurchasing] = useState(false);
 </View>
       </View>
    
-      {/* Pending Payment */}
-      {pendingPayment && (
-        <View style={styles.pendingCard}>
-          <Text style={styles.pendingIcon}>◷</Text>
-
-          <View style={styles.pendingInfo}>
-            <Text style={styles.pendingTitle}>Pending Payment</Text>
-            <Text style={styles.pendingSubtitle}>
-              Your payment is under verification.
-            </Text>
-            <Text style={styles.pendingAmount}>
-              Amount: Rs. {pendingPayment.amount_pkr}
-            </Text>
-            <Text style={styles.pendingMethod}>
-              Method: {pendingPayment.provider || 'Not specified'}
-            </Text>
-          </View>
-
-          <Text style={styles.statusButton}>Pending</Text>
-        </View>
-      )}
+    
 
 
       {/* Spending History */}

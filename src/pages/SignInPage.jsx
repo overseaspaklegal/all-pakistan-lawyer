@@ -59,7 +59,7 @@ const getFriendlyError = (error) => {
 const SignInPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-const [validationError, setValidationError] = useState("");
+  const [validationError, setValidationError] = useState("");
   const { loading, error } = useSelector((state) => state.auth);
 
   const [email, setEmail] = useState("");
@@ -72,53 +72,53 @@ const [validationError, setValidationError] = useState("");
 
   const handleSubmit = async (e) => {
     console.log("SIGN IN SUBMITTED");
-  e.preventDefault();
+    e.preventDefault();
 
-  if (loading) return;
+    if (loading) return;
 
-  setValidationError("");
-  dispatch(clearAuthError());
+    setValidationError("");
+    dispatch(clearAuthError());
 
-  const cleanEmail = email.trim();
+    const cleanEmail = email.trim();
 
-  // Email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  if (!emailRegex.test(cleanEmail)) {
-    setValidationError("Please enter a valid email address.");
-    return;
-  }
-
-  // Password validation
-  if (!password.trim()) {
-    setValidationError("Password is required.");
-    return;
-  }
-
-  if (password.length < 6) {
-    setValidationError("Password must be at least 8 characters.");
-    return;
-  }
-
-  if (password.length > 72) {
-    setValidationError("Password cannot exceed 72 characters.");
-    return;
-  }
-
-  const result = await dispatch(
-    signInLawyer({
-      email: cleanEmail,
-      password,
-    })
-  );
-  if (signInLawyer.fulfilled.match(result)) {
-    if (result.payload.hasLawyerProfile) {
-      navigate("/", { replace: true });
-    } else {
-      navigate("/lawyer/onboarding", { replace: true });
+    if (!emailRegex.test(cleanEmail)) {
+      setValidationError("Please enter a valid email address.");
+      return;
     }
-  }
-};
+
+    // Password validation
+    if (!password.trim()) {
+      setValidationError("Password is required.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setValidationError("Password must be at least 8 characters.");
+      return;
+    }
+
+    if (password.length > 72) {
+      setValidationError("Password cannot exceed 72 characters.");
+      return;
+    }
+
+    const result = await dispatch(
+      signInLawyer({
+        email: cleanEmail,
+        password,
+      })
+    );
+    if (signInLawyer.fulfilled.match(result)) {
+      if (result.payload.hasLawyerProfile) {
+        navigate("/", { replace: true });
+      } else {
+        navigate("/lawyer/onboarding", { replace: true });
+      }
+    }
+  };
 
 
   return (
@@ -218,7 +218,15 @@ const [validationError, setValidationError] = useState("");
               </button>
             </div>
           </div>
-
+          {/* Forgot Password */}
+          <div className="flex justify-end -mt-1">
+            <Link
+              to="/password-reset"
+              className="text-sm font-bold text-teal hover:text-ink transition-colors"
+            >
+              Forgot Password?
+            </Link>
+          </div>
           {/* Sign In Button */}
           <button
             type="submit"

@@ -20,6 +20,23 @@ import { createPaymentSession } from '../../services/paymentService';
 
 const WEBSITE_URL = process.env.EXPO_PUBLIC_WEBSITE_URL?.replace(/\/+$/, '');
 
+const THEME = {
+  bg: "#F8FAFC",
+  white: "#FFFFFF",
+  navy: "#101F32",
+  navyLight: "#1B314D",
+  gold: "#C6A56A",
+  goldBg: "rgba(198, 165, 106, 0.14)",
+  goldBorder: "rgba(198, 165, 106, 0.4)",
+  slateText: "#334155",
+  mutedText: "#64748B",
+  lightSlate: "#CBD5E1",
+  border: "#E2E8F0",
+  verifiedText: "#059669",
+  verifiedBg: "rgba(52, 211, 153, 0.14)",
+  danger: "#DC2626",
+};
+
 const plans = [
   {
     id: 'basic',
@@ -42,18 +59,17 @@ const plans = [
     description: 'Expand your legal practice.',
   },
   {
-  id: 'gold',
-  name: 'Gold',
-  price: '10,000',
-  cities: 'Unlimited',
-  categories: 'Unlimited',
-  color: '#C69A37',
-  background: '#FFF2D5',
-  description: 'Enjoy the highest membership level.',
-},
+    id: 'gold',
+    name: 'Gold',
+    price: '10,000',
+    cities: 'Unlimited',
+    categories: 'Unlimited',
+    color: '#C69A37',
+    background: '#FFF2D5',
+    description: 'Enjoy the highest membership level.',
+  },
 ];
 
-const planOrder = ['free', 'basic', 'silver', 'gold'];
 
 export default function HomeScreen() {
   const dispatch = useDispatch();
@@ -74,8 +90,8 @@ export default function HomeScreen() {
   const [purchasingPlan, setPurchasingPlan] = useState(null);
 
   const currentTier = membershipTier || 'free';
-  const currentIndex = planOrder.indexOf(currentTier);
-  const nextPlan = planOrder[currentIndex + 1];
+const planOrder = ['free', 'basic', 'silver', 'gold'];
+const currentIndex = planOrder.indexOf(currentTier);
 
   useEffect(() => {
     if (lawyerId) {
@@ -84,7 +100,7 @@ export default function HomeScreen() {
   }, [dispatch, lawyerId]);
 
   const handlePurchase = async (purchaseType) => {
-    if (purchasingPlan || pendingPayment) return;
+    if (purchasingPlan) return;
 
     try {
       setPurchasingPlan(purchaseType);
@@ -135,9 +151,11 @@ export default function HomeScreen() {
   };
 
   const renderPlan = (plan) => {
-    const isCurrent = currentTier === plan.id;
-    const isNext = nextPlan === plan.id;
-    const isLoading = purchasingPlan === plan.id;
+   const isCurrent = currentTier === plan.id;
+const planIndex = planOrder.indexOf(plan.id);
+
+const canSelect = planIndex > currentIndex;
+const isLoading = purchasingPlan === plan.id;
 
     return (
       <View
@@ -195,29 +213,33 @@ export default function HomeScreen() {
         </View>
 
         <Pressable
-          disabled={
-            !isNext ||
-            !!purchasingPlan ||
-            !!pendingPayment
-          }
+          disabled={!canSelect || !!purchasingPlan}
           onPress={() => handlePurchase(plan.id)}
           style={({ pressed }) => [
             styles.planButton,
-            { backgroundColor: plan.color },
-            (!isNext || purchasingPlan || pendingPayment) &&
-              styles.disabledButton,
-            pressed && isNext && styles.pressedButton,
+            !canSelect
+  ? styles.currentPlanButton
+  : styles.availablePlanButton,
           ]}
         >
           {isLoading ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={THEME.gold} />
           ) : (
-            <Text style={styles.planButtonText}>
+            <Text
+              style={[
+  styles.planButtonText,
+  !canSelect
+  ? styles.currentPlanButtonText
+  : styles.availablePlanButtonText,
+]}
+            >
               {isCurrent
-                ? 'Current Membership'
-                : isNext
-                  ? `Upgrade to ${plan.name}`
-                  : 'Not Available'}
+  ? 'YOUR CURRENT MEMBERSHIP'
+  : !canSelect
+    ? 'PLAN UNAVAILABLE'
+    : isLoading
+      ? 'Processing...'
+      : `Choose ${plan.name} Membership`}
             </Text>
           )}
         </Pressable>
@@ -239,40 +261,37 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.logo}>APL</Text>
-          <Text style={styles.title}>All Pakistan Lawyers</Text>
-          <Text style={styles.subtitle}>
-            Your Professional Legal Network
-          </Text>
-        </View>
+        {/* Premium Brand Header */}
+        <View style={styles.navyHeader}>
+          <View style={styles.brandCenterBox}>
+            <View style={styles.brandLogoBox}>
+              <Text style={styles.brandMark}>APL</Text>
+            </View>
 
-        {/* Welcome */}
-        <View style={styles.welcomeSection}>
-          <Text style={styles.welcome}>Welcome Back!</Text>
-          <Text style={styles.description}>
-            Manage your legal practice and client enquiries
-            from one place.
-          </Text>
-        </View>
-
-        {/* Wallet Summary */}
-        <View style={styles.walletCard}>
-          <View>
-            <Text style={styles.walletLabel}>AVAILABLE POINTS</Text>
-            <Text style={styles.walletPoints}>
-              {Number(totalPoints || 0).toLocaleString()}
+            <Text style={styles.brandTitle}>ALL PAKISTAN LAWYERS</Text>
+            <Text style={styles.brandSubtitle}>
+              YOUR PROFESSIONAL LEGAL NETWORK
             </Text>
           </View>
 
-          <Pressable
-            style={styles.walletButton}
-            onPress={() => router.push('/wallet')}
-          >
-            <Text style={styles.walletButtonText}>My Wallet ›</Text>
-          </Pressable>
+
         </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Invest in Your Professional Growth</Text>
+          <Text style={styles.sectionSubtitle}>
+            Your legal expertise deserves the right platform. At All Pakistan
+            Lawyers, our memberships are designed to support your practice,
+            expand your professional reach, and help you connect with more
+            clients across Pakistan.
+          </Text>
+          <Text style={styles.sectionSubtitle}>
+            Choose the level of support that matches your goals.
+            We're here to support your journey at every stage.
+          </Text>
+        </View>
+
+
 
         {/* Membership Plans */}
         <View style={styles.section}>
@@ -284,17 +303,7 @@ export default function HomeScreen() {
 
           {plans.map(renderPlan)}
 
-          {pendingPayment && (
-            <View style={styles.pendingCard}>
-              <Text style={styles.pendingTitle}>
-                Payment Pending
-              </Text>
-              <Text style={styles.pendingText}>
-                Your payment is under verification.
-                Please wait for confirmation before another purchase.
-              </Text>
-            </View>
-          )}
+
         </View>
 
         {/* Lead Instructions */}
@@ -368,7 +377,7 @@ export default function HomeScreen() {
               Visit our website to update your profile,
               cities and practice categories.
             </Text>
-          <Pressable
+            <Pressable
               onPress={() => openWebsite('/lawyer-login')}
             >
               <Text style={styles.link}>Visit Website ›</Text>
@@ -385,7 +394,7 @@ export default function HomeScreen() {
               according to your new plan.
             </Text>
             <Pressable
-            
+
               onPress={() => openWebsite('/lawyer-login')}
             >
               <Text style={styles.link}>Update Practice Areas ›</Text>
@@ -448,26 +457,48 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 35,
   },
-  header: {
-    backgroundColor: '#101F32',
-    padding: 24,
-    borderRadius: 18,
-    marginBottom: 22,
+  // Top Navy Banner
+  navyHeader: {
+    backgroundColor: THEME.navy,
+    paddingTop: 48,
+    paddingHorizontal: 20,
+    paddingBottom: 56,
+    alignItems: "center",
+    position: "relative",
+    borderBottomWidth: 2,
+    borderBottomColor: THEME.goldBorder,
   },
-  logo: {
-    color: '#C6A56A',
-    fontSize: 29,
-    fontWeight: '900',
+  brandCenterBox: {
+    alignItems: "center",
+    justifyContent: "center",
   },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: '800',
-    marginTop: 12,
+  brandLogoBox: {
+    width: 66,
+    height: 58,
+    borderWidth: 1.5,
+    borderColor: THEME.gold,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: THEME.navyLight,
+    marginBottom: 10,
   },
-  subtitle: {
-    color: '#CBD5E1',
-    fontSize: 13,
+  brandMark: {
+    color: THEME.gold,
+    fontSize: 24,
+    fontWeight: "900",
+    letterSpacing: 2,
+  },
+  brandTitle: {
+    color: THEME.white,
+    fontSize: 14,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+  },
+  brandSubtitle: {
+    color: THEME.lightSlate,
+    fontSize: 9,
+    letterSpacing: 1.2,
     marginTop: 5,
   },
   welcomeSection: {
@@ -613,41 +644,44 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   planButton: {
-    padding: 13,
+    padding: 14,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 45,
-    marginTop: 5,
+    minHeight: 48,
+    marginTop: 10,
+    borderWidth: 1.5,
   },
-  disabledButton: {
-    opacity: 0.45,
+
+  availablePlanButton: {
+    backgroundColor: THEME.navy,
+    borderColor: THEME.gold,
   },
+
+  currentPlanButton: {
+    backgroundColor: '#F1F5F9',
+    borderColor: '#CBD5E1',
+  },
+
   pressedButton: {
-    opacity: 0.8,
+    backgroundColor: THEME.navyLight,
+    opacity: 0.85,
   },
+
   planButtonText: {
-    color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '900',
+    letterSpacing: 0.4,
   },
-  pendingCard: {
-    backgroundColor: '#E5EFFF',
-    borderRadius: 11,
-    padding: 13,
-    marginTop: 5,
+
+  availablePlanButtonText: {
+    color: THEME.gold,
   },
-  pendingTitle: {
-    color: '#173C78',
-    fontWeight: '800',
-    fontSize: 14,
+
+  currentPlanButtonText: {
+    color: '#64748B',
   },
-  pendingText: {
-    color: '#173C78',
-    fontSize: 12,
-    lineHeight: 19,
-    marginTop: 5,
-  },
+
   instruction: {
     color: '#475569',
     fontSize: 13,
@@ -717,4 +751,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 5,
   },
+  disabledPlanButton: {
+  backgroundColor: '#E2E8F0',
+  borderColor: '#CBD5E1',
+  opacity: 0.65,
+  disabledPlanButtonText: {
+  color: '#64748B',
+},
+},
 });

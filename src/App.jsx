@@ -9,21 +9,25 @@ import SignInPage from "./pages/SignInPage";
 import SignUpPage from "./pages/SignUpPage";
 import LawyerOnboarding from "./pages/LawyerOnboarding";
 import LawyerProfilePage from "./pages/LawyerProfile";
+import PasswordReset from "./pages/PasswordReset";
+import ContactUsPage from "./pages/ContactPage";
 export default function App() {
   return (
     <>
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/lawyers-directory" element={<LawyersDirectoryPage />} />
-        <Route path="/lawyer-login" element={<SignInPage />} />
-        <Route path="/signup" element={<SignUpPage />} />
-        <Route path="/lawyer/onboarding" element={<LawyerOnboarding />} />
-        <Route path="/lawyer/profile/:id" element={<LawyerProfilePage />} />
-        <Route path="*" element={<NotFound />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-      </Route>
-    </Routes>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/lawyers-directory" element={<LawyersDirectoryPage />} />
+          <Route path="/lawyer-login" element={<SignInPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/lawyer/onboarding" element={<LawyerOnboarding />} />
+          <Route path="/lawyer/profile/:id" element={<LawyerProfilePage />} />
+          <Route path="*" element={<NotFound />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/password-reset" element={<PasswordReset />} />
+          <Route path="/contact" element={<ContactUsPage />} />
+        </Route>
+      </Routes>
       <WhatsAppButton />
     </>
   );
