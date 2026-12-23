@@ -20,7 +20,7 @@ export default function BarEnrollmentSection({
       <div className="border-b border-[#ece7dc] pb-2">
         <h2 className="text-base font-bold uppercase tracking-wider text-[#0f766e]">
           3. Bar Enrollment, Tenure & Languages
-            <span className="text-red-600">*</span>
+          <span className="text-red-600">*</span>
         </h2>
       </div>
 
@@ -57,19 +57,20 @@ export default function BarEnrollmentSection({
 
         <div>
           <label className="block text-sm font-semibold mb-1.5">
-            Bar Council / Association{" "}
-            {/* <span className="text-red-600">*</span> */}
+            CNIC <span className="text-red-600">*</span>
           </label>
-
           <input
             type="text"
-            value={form.bar_council}
+           
+            max={15}
+            value={form.cnic_no}
             onChange={(e) =>
-              updateField("bar_council", e.target.value)
+              updateField("cnic_no", e.target.value)
             }
-            placeholder="e.g. Punjab Bar Council / LHCBA"
+            placeholder="xxxxx-xxxxxxx-x"
             className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0f766e]"
           />
+
         </div>
 
         <InputField
@@ -82,7 +83,7 @@ export default function BarEnrollmentSection({
             updateField("total_experience_years", e.target.value)
           }
           placeholder="e.g. 11"
-            
+
         />
       </div>
 
@@ -106,7 +107,7 @@ export default function BarEnrollmentSection({
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="text-sm font-semibold">
-            Languages Spoken 
+            Languages Spoken
           </label>
 
           <span className="text-xs text-[#5c6b73]">
@@ -123,11 +124,10 @@ export default function BarEnrollmentSection({
                 type="button"
                 key={lang.value}
                 onClick={() => toggleLanguage(lang.value)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                  active
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${active
                     ? "bg-[#142129] text-white border-[#142129]"
                     : "bg-[#f7f4ed] text-[#142129] border-[#dcd5c7] hover:border-[#142129]"
-                }`}
+                  }`}
               >
                 {lang.language}
               </button>

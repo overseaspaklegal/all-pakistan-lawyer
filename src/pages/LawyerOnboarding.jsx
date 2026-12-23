@@ -57,7 +57,7 @@ export default function LawyerOnboardingPage() {
     bio: "",
     gender: "",
     court_type: "",
-    bar_council: "",
+    cnic_no: "",
     license_number: "",
     cnic_front_path: "",
     cnic_back_path: "",
@@ -177,7 +177,7 @@ export default function LawyerOnboardingPage() {
           bio: existingRow?.bio || "",
           gender: toStoredValue(existingRow?.gender),
           court_type: toStoredValue(existingRow?.court_type),
-          bar_council: existingRow?.bar_council || "",
+          cnic_no: existingRow?.cnic_no || "",
           chamber_address: existingRow?.chamber_address || "",
           practicing_since: existingRow?.practicing_since
             ? String(existingRow.practicing_since)
@@ -376,6 +376,7 @@ export default function LawyerOnboardingPage() {
     return validateLawyerForm({
       form,
       imageFile,
+      
       documentFiles,
       hasLawyerProfile,
       maxCities: MAX_CITIES,

@@ -180,7 +180,7 @@ export const completeLawyerProfile = createAsyncThunk(
         gender: lawyerData.gender,
         court_type: lawyerData.court_type,
 
-        bar_council: lawyerData.bar_council.trim(),
+        cnic_no: lawyerData.cnic_no.trim(),
         license_number: lawyerData.license_number.trim(),
         chamber_address: lawyerData.chamber_address.trim(),
 

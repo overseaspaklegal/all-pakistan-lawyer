@@ -1,3 +1,5 @@
+const ANDROID_APP_URL = import.meta.env.VITE_ANDROID_APP_URL;
+
 export default function ProfileReviewModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
@@ -77,9 +79,21 @@ export default function ProfileReviewModal({ isOpen, onClose }) {
               Receive Leads via Mobile App
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#4a5a64]">
-              Meanwhile, you can download the app to receive leads. Find the app
-              link in the bottom of the page.
-            </p>
+  Meanwhile, you can{" "}
+  {ANDROID_APP_URL ? (
+    <a
+      href={ANDROID_APP_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-semibold text-[#0f766e] underline underline-offset-2 hover:text-[#0b5d57]"
+    >
+      download the app
+    </a>
+  ) : (
+    <span className="font-semibold text-[#142129]">download the app</span>
+  )}{" "}
+  to receive leads—or find the app link at the bottom of the page.
+</p>
           </div>
 
           <p className="mt-4 text-xs font-medium text-[#0f766e]">

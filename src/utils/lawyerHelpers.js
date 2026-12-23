@@ -53,7 +53,13 @@ export const validateLawyerForm = ({
   if (!form.license_number.trim()) {
     return "Bar Council License Number is required.";
   }
+  if (!form.cnic_no?.trim()) {
+    return "CNIC number is required.";
+  }
 
+  if (!/^\d{5}-\d{7}-\d{1}$/.test(form.cnic_no)) {
+    return "Please enter CNIC in this format: 12345-1234567-1.";
+  }
   if (!hasLawyerProfile) {
     for (const key of DOCUMENT_KEYS) {
       if (!documentFiles[key] && !form[`${key}_path`]) {
