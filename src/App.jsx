@@ -12,9 +12,21 @@ import LawyerProfilePage from "./pages/LawyerProfile";
 import PasswordReset from "./pages/PasswordReset";
 import ContactUsPage from "./pages/ContactPage";
 import ForLawyersPage from "./pages/ForLawyersPage";
+import { useEffect } from "react";
+import { useLocation, Route, Routes } from "react-router-dom";
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
 export default function App() {
   return (
     <>
+    <ScrollToTop />
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />

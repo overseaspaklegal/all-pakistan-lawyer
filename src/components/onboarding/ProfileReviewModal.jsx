@@ -78,7 +78,7 @@ export default function ProfileReviewModal({ isOpen, onClose }) {
             <p className="text-xs font-bold text-[#142129]">
               Receive Leads via Mobile App
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#4a5a64]">
+            {/* <p className="mt-1 text-xs leading-relaxed text-[#4a5a64]">
   Meanwhile, you can{" "}
   {ANDROID_APP_URL ? (
     <a
@@ -93,7 +93,7 @@ export default function ProfileReviewModal({ isOpen, onClose }) {
     <span className="font-semibold text-[#142129]">download the app</span>
   )}{" "}
   to receive leads—or find the app link at the bottom of the page.
-</p>
+</p> */}
           </div>
 
           <p className="mt-4 text-xs font-medium text-[#0f766e]">

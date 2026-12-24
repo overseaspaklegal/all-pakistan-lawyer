@@ -18,7 +18,18 @@ export default function Footer() {
         <div>
           <h3 className="font-display text-sm font-bold">Explore</h3>
           <div className="mt-4 flex flex-col gap-3 text-sm text-slate-300">
-            <Link to="/" className="hover:text-white">Find a lawyer</Link>
+            <Link
+              to="/"
+              onClick={() => {
+                window.scrollTo({
+                  top: 0,
+                  behavior: "smooth",
+                });
+              }}
+              className="hover:text-white"
+            >
+              Find a lawyer
+            </Link>
             <Link to="/lawyers-directory" className="hover:text-white">Lawyers directory</Link>
             <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
           </div>
@@ -34,7 +45,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {ANDROID_APP_URL && (
+        {/* {ANDROID_APP_URL && (
           <div className="md:justify-self-end">
             <a
               href={ANDROID_APP_URL}
@@ -66,7 +77,7 @@ export default function Footer() {
               />
             </a>
           </div>
-        )}
+        )} */}
       </div>
 
       <div className="border-t border-white/10">

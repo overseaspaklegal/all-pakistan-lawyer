@@ -128,25 +128,35 @@ const handleForgotPassword = async () => {
     );
   };
 
-  return (
+return (
     <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        keyboardShouldPersistTaps="handled"
-      >
+  style={styles.screen}
+  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+  keyboardVerticalOffset={Platform.OS === 'ios' ? 20 : 0}
+>
+  <ScrollView
+    contentContainerStyle={[styles.scroll, { paddingBottom: 140 }]}
+    keyboardShouldPersistTaps="handled"
+    showsVerticalScrollIndicator={false}
+  >
         <View style={styles.card}>
+          <View style={styles.topAccent} />
+
           <View style={styles.header}>
-            <View style={styles.logo}>
-              <Text style={styles.logoText}>⚖</Text>
+            <View style={styles.logoBadge}>
+              <Text style={styles.logoText}>APL</Text>
+              <View style={styles.logoRule} />
             </View>
 
-            <Text style={styles.title}>Advocate Sign In</Text>
+            <Text style={styles.greeting}>Welcome back, Advocate</Text>
+            
+          </View>
 
-            <Text style={styles.subtitle}>
-              Access your profile and manage your directory listing
+          <View style={styles.infoBanner}>
+            <Text style={styles.infoText}>
+              Use the same email and password you created on the{' '}
+              <Text style={styles.infoBold}>All Pakistan Lawyers</Text> website
+              to access your app account.
             </Text>
           </View>
 
@@ -159,7 +169,6 @@ const handleForgotPassword = async () => {
           )}
 
           <Text style={styles.label}>EMAIL ADDRESS</Text>
-
           <TextInput
             style={styles.input}
             value={email}
@@ -173,7 +182,6 @@ const handleForgotPassword = async () => {
           />
 
           <Text style={styles.label}>PASSWORD</Text>
-
           <View style={styles.passwordContainer}>
             <TextInput
               style={styles.passwordInput}
@@ -189,6 +197,7 @@ const handleForgotPassword = async () => {
             <Pressable
               onPress={() => setShowPassword(!showPassword)}
               disabled={loading}
+              hitSlop={8}
             >
               <Text style={styles.showPassword}>
                 {showPassword ? 'Hide' : 'Show'}
@@ -196,23 +205,19 @@ const handleForgotPassword = async () => {
             </Pressable>
           </View>
 
-                   <Pressable
+          <Pressable
             onPress={handleForgotPassword}
             disabled={loading || forgotLoading}
             style={styles.forgotButton}
           >
-            <Text style={styles.forgotText}>
+            <Text style={styles.infoText}>
               {forgotLoading ? 'Sending...' : 'Forgot Password?'}
             </Text>
           </Pressable>
 
           {forgotMessage !== '' && (
-            <Text style={styles.successText}>
-              {forgotMessage}
-            </Text>
+            <Text style={styles.successText}>{forgotMessage}</Text>
           )}
-
-
 
           <Pressable
             style={[styles.button, loading && styles.disabledButton]}
@@ -220,14 +225,15 @@ const handleForgotPassword = async () => {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color="#f7f4ed" />
             ) : (
               <Text style={styles.buttonText}>SIGN IN</Text>
             )}
           </Pressable>
 
+          <View style={styles.footerDivider} />
           <Text style={styles.footer}>
-            All Pakistan Lawyers
+            All Pakistan Lawyers · 0% Case Fee Commission
           </Text>
         </View>
       </ScrollView>
@@ -238,7 +244,7 @@ const handleForgotPassword = async () => {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#f5f2eb',
+    backgroundColor: '#f7f4ed',
   },
   scroll: {
     flexGrow: 1,
@@ -246,127 +252,190 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: '#ffffff',
     borderWidth: 1,
-    borderColor: '#e5e2dc',
-    borderRadius: 20,
+    borderColor: '#e3ddd0',
+    borderRadius: 22,
     padding: 24,
+    overflow: 'hidden',
+    shadowColor: '#142129',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.06,
+    shadowRadius: 24,
+    elevation: 3,
+  },
+  topAccent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: '#b47b00',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 28,
+    marginTop: 6,
+    marginBottom: 18,
   },
-  logo: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: '#0f766e18',
+  logoBadge: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
+    backgroundColor: '#142129',
+    borderWidth: 1,
+    borderColor: '#b47b0066',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   logoText: {
-    fontSize: 27,
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: 1.8,
+    color: '#e2b44f',
+  },
+  logoRule: {
+    width: 26,
+    height: 2,
+    borderRadius: 999,
+    backgroundColor: '#0f766e',
+    marginTop: 4,
+  },
+  greeting: {
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
     color: '#0f766e',
+    marginBottom: 4,
   },
   title: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#172b42',
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#142129',
   },
   subtitle: {
     fontSize: 13,
-    color: '#64748b',
+    lineHeight: 19,
+    color: '#526069',
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 6,
+  },
+  infoBanner: {
+    backgroundColor: '#f7f4ed',
+    borderWidth: 1,
+    borderColor: '#dfd8c8',
+    borderLeftWidth: 3,
+    borderLeftColor: '#0f766e',
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    marginBottom: 6,
+  },
+  infoText: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#3b4a54',
+  },
+  infoBold: {
+    fontWeight: '700',
+    color: '#142129',
   },
   label: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#475569',
-    marginBottom: 8,
-    marginTop: 16,
+    color: '#142129',
+    marginBottom: 7,
+    marginTop: 15,
     letterSpacing: 1,
   },
   input: {
     height: 48,
     borderWidth: 1,
     borderColor: '#d7dce0',
-    borderRadius: 11,
+    borderRadius: 12,
     paddingHorizontal: 14,
     fontSize: 14,
-    color: '#172b42',
-    backgroundColor: '#fafafa',
+    color: '#142129',
+    backgroundColor: '#fcfbf8',
   },
   passwordContainer: {
     height: 48,
     borderWidth: 1,
     borderColor: '#d7dce0',
-    borderRadius: 11,
+    borderRadius: 12,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fafafa',
+    backgroundColor: '#fcfbf8',
   },
   passwordInput: {
     flex: 1,
     fontSize: 14,
-    color: '#172b42',
+    color: '#142129',
   },
   showPassword: {
     color: '#0f766e',
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 12,
+    marginLeft: 10,
+  },
+  forgotButton: {
+    alignSelf: 'flex-end',
+    marginTop: 10,
+  },
+  forgotText: {
+    color: '#b47b00',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  successText: {
+    color: '#0f766e',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 10,
   },
   button: {
     height: 50,
     backgroundColor: '#0f766e',
-    borderRadius: 11,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 26,
+    marginTop: 22,
   },
   disabledButton: {
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
+    color: '#f7f4ed',
     fontSize: 14,
     fontWeight: '700',
-    letterSpacing: 1,
+    letterSpacing: 1.1,
   },
   errorBox: {
     backgroundColor: '#fef2f2',
     borderColor: '#fecaca',
     borderWidth: 1,
     padding: 12,
-    borderRadius: 10,
-    marginBottom: 12,
+    borderRadius: 12,
+    marginTop: 10,
+    marginBottom: 4,
   },
   errorText: {
     color: '#b91c1c',
     fontSize: 12,
+    lineHeight: 17,
+  },
+  footerDivider: {
+    height: 1,
+    backgroundColor: '#ece7dc',
+    marginTop: 24,
+    marginBottom: 14,
   },
   footer: {
     textAlign: 'center',
-    marginTop: 24,
     color: '#64748b',
     fontSize: 12,
+    fontWeight: '500',
   },
-  forgotButton: {
-  alignSelf: 'flex-end',
-  marginTop: 12,
-},
-
-forgotText: {
-  color: '#0f766e',
-  fontSize: 12,
-  fontWeight: '700',
-},
-
-successText: {
-  color: '#15803d',
-  fontSize: 12,
-  marginTop: 10,
-},
 });
