@@ -81,6 +81,8 @@ export default function HomeScreen() {
 
   const {
     totalPoints,
+    lockedPurchasedPoints,
+    bonusPoints,
     membershipTier,
     transactions,
     loading,
@@ -165,6 +167,7 @@ const isLoading = purchasingPlan === plan.id;
           isCurrent && styles.currentPlanCard,
         ]}
       >
+
         <View style={styles.planHeader}>
           <View>
             <Text style={[styles.planName, { color: plan.color }]}>
@@ -248,7 +251,10 @@ const isLoading = purchasingPlan === plan.id;
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+  style={styles.container}
+  edges={['top', 'left', 'right']}
+>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -292,21 +298,31 @@ const isLoading = purchasingPlan === plan.id;
         </View>
 
 
-
-        {/* Membership Plans */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Membership Plans</Text>
-          <Text style={styles.sectionSubtitle}>
-            Choose the membership that suits your legal practice.
-            Each membership is valid for 12 months.
+          {/* Points Balance */}
+              <View style={styles.balanceCard}>
+                <Text style={styles.coin}>★</Text>
+        
+                <View style={styles.balanceInfo}>
+                  <Text style={styles.balanceLabel}>Total Points</Text>
+        
+                  <Text style={styles.balance}>
+                    {Number(totalPoints || 0).toLocaleString()}
+                  </Text>
+                 {Number(bonusPoints) > 0 && (
+          <Text style={{ color: '#0f766e', fontSize: 13, marginTop: 5 }}>
+            Bonus Points: {Number(bonusPoints).toLocaleString()}
           </Text>
+        )}
+        
+                  {lockedPurchasedPoints > 0 && (
+                    <Text style={{ color: '#64748b', fontSize: 12, marginTop: 3 }}>
+                      Locked Purchased Points: {Number(lockedPurchasedPoints).toLocaleString()}
+                    </Text>
+                  )}
+                </View>
+              </View>
 
-          {plans.map(renderPlan)}
-
-
-        </View>
-
-        {/* Lead Instructions */}
+              {/* Lead Instructions */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>How to Reveal Leads</Text>
 
@@ -329,6 +345,19 @@ const isLoading = purchasingPlan === plan.id;
           <Text style={styles.instruction}>
             5. Each lead can only be claimed by one lawyer.
           </Text>
+        </View>
+
+        {/* Membership Plans */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Membership Plans</Text>
+          <Text style={styles.sectionSubtitle}>
+            Choose the membership that suits your legal practice.
+            Each membership is valid for 12 months.
+          </Text>
+
+          {plans.map(renderPlan)}
+
+
         </View>
 
         {/* Points Instructions */}
@@ -759,4 +788,34 @@ const styles = StyleSheet.create({
   color: '#64748B',
 },
 },
+ balanceCard: {
+    backgroundColor: "#172b42",
+    borderRadius: 18,
+    padding: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  coin: {
+    fontSize: 42,
+    color: "#e9b94f",
+    marginRight: 16,
+  },
+  balanceInfo: {
+    flex: 1,
+  },
+  balanceLabel: {
+    color: "#fff",
+    fontSize: 15,
+  },
+  balance: {
+    color: "#fff",
+    fontSize: 38,
+    fontWeight: "800",
+  },
+  details: {
+    color: "#f2c45e",
+    fontWeight: "700",
+    fontSize: 12,
+  },
 });

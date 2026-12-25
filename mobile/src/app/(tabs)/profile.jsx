@@ -9,6 +9,8 @@ import {
   Pressable,
   Alert,
 } from "react-native";
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchMyProfile } from "@/features/lawyers/lawyersSlice";
@@ -226,6 +228,10 @@ export default function ProfileScreen() {
   };
 
   return (
+     <SafeAreaView
+      style={styles.container}
+      edges={['top', 'left', 'right']}
+      >
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -416,6 +422,8 @@ export default function ProfileScreen() {
         <View style={{ height: 24 }} />
       </View>
     </ScrollView>
+        </SafeAreaView>
+    
   );
 }
 
@@ -423,6 +431,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: THEME.bg,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
   },
   content: {
     paddingBottom: 16,

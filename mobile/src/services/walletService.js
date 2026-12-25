@@ -1,6 +1,7 @@
 
 import { supabase } from '../lib/supabaseClient';
 
+
 export const fetchWalletData = async (lawyerId) => {
   if (!lawyerId) throw new Error('Lawyer ID is required.');
 
@@ -15,13 +16,13 @@ export const fetchWalletData = async (lawyerId) => {
       .from('lawyer_wallets')
       .select('balance_points')
       .eq('lawyer_id', lawyerId)
-      .single(),
+      .maybeSingle(),
 
     supabase
       .from('lawyers')
       .select('is_gold_member, gold_activated_at, membership_tier')
       .eq('id', lawyerId)
-      .single(),
+      .maybeSingle(),
 
     supabase
       .from('wallet_transactions')
@@ -51,6 +52,7 @@ export const fetchWalletData = async (lawyerId) => {
 
   if (walletResult.error) throw walletResult.error;
   if (lawyerResult.error) throw lawyerResult.error;
+  if (!lawyerResult.data) throw new Error('Lawyer profile not found.');
   if (transactionsResult.error) throw transactionsResult.error;
   if (paymentResult.error) throw paymentResult.error;
   if (membershipHistoryResult.error) throw membershipHistoryResult.error;
@@ -72,15 +74,19 @@ export const fetchWalletData = async (lawyerId) => {
   const transactions = [
     ...(transactionsResult.data || []),
     ...membershipTransactions,
-  ].sort(
-    (a, b) =>
-      new Date(b.created_at).getTime() -
-      new Date(a.created_at).getTime()
-  ).slice(0, 20);
+  ]
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() -
+        new Date(a.created_at).getTime()
+    )
+    .slice(0, 20);
+
+  const balance = Number(walletResult.data?.balance_points || 0);
 
   return {
-    balance: Number(walletResult.data.balance_points || 0),
-    totalPoints: Number(walletResult.data.balance_points || 0),
+    balance,
+    totalPoints: balance,
     bonusPoints: 0,
     lockedPurchasedPoints: 0,
     isGoldMember: lawyerResult.data.is_gold_member,
@@ -90,3 +96,4 @@ export const fetchWalletData = async (lawyerId) => {
     pendingPayment: paymentResult.data || null,
   };
 };
+

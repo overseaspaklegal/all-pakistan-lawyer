@@ -10,6 +10,8 @@ import {
   Text,
   View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchWallet } from '../../features/wallet/walletSlice';
 import { createPaymentSession } from '../../services/paymentService';
@@ -68,6 +70,10 @@ const [purchasing, setPurchasing] = useState(false);
     }
   }, [dispatch, lawyerId]);
   return (
+    <SafeAreaView
+  style={styles.container}
+  edges={['top', 'left', 'right']}
+>
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
@@ -305,6 +311,7 @@ const [purchasing, setPurchasing] = useState(false);
         </Text>
       </View> */}
     </ScrollView>
+    </SafeAreaView>
   );
 }
 

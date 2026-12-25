@@ -12,10 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#172b42",
+        "foregroundImage": "./assets/images/apl-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.allpakistanlawyers.allpakistanlawyers"
@@ -29,9 +27,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#172b42",
+          "image": "./assets/images/apl-pak-icon.png",
+          "imageWidth": 180
         }
       ]
     ],
@@ -48,6 +46,12 @@
       "eas": {
         "projectId": "d5cc0cd2-73bb-41aa-bf73-e4d0e1abdedf"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d5cc0cd2-73bb-41aa-bf73-e4d0e1abdedf"
     }
   }
 }
