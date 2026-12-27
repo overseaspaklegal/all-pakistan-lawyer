@@ -190,7 +190,7 @@ export default function WhatsAppPanel({
             className="mt-1 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#16C767] px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#12B85B] disabled:opacity-60 cursor-pointer"
           >
             <MessageCircle size={20} />
-            {loading ? "Saving..." : "Open WhatsApp & Send"}
+            {loading ? "Saving..." : "Send Message"}
           </button>
         </form>
 
@@ -198,48 +198,60 @@ export default function WhatsAppPanel({
           Free initial response
         </p>
 
-        {/* Confirmation Pop-Up Overlay */}
-        {submittedOpen && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="absolute inset-0 z-20 flex items-center justify-center bg-[#142129]/55 p-4 backdrop-blur-[2px]"
-          >
-            <div className="relative w-full rounded-2xl border border-[#b47b00]/40 bg-white p-5 text-center shadow-xl">
-              <button
-                type="button"
-                onClick={resetAndCloseAll}
-                aria-label="Close confirmation"
-                className="absolute right-3 top-3 rounded-lg p-1 text-[#142129]/60 transition hover:bg-[#f7f4ed] hover:text-[#142129] cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+        {/* Confirmation Popup */}
+            {submittedOpen && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#142129]/60 px-5 backdrop-blur-sm"
+                    role="dialog"
+                    aria-modal="true"
+                >
+                    <div className="relative w-full max-w-[340px] rounded-2xl border border-[#b47b00]/30 bg-white p-6 text-center shadow-2xl">
 
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0f766e]/12 text-[#0f766e] ring-2 ring-[#b47b00]/40">
-                <CheckCircle2 size={26} />
-              </div>
+                        {/* Close */}
+                        <button
+                            type="button"
+                            onClick={resetAndCloseAll}
+                            aria-label="Close confirmation"
+                            className="absolute right-3 top-3 rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        >
+                            <X size={19} />
+                        </button>
 
-              <p className="mt-3 text-[13px] font-bold uppercase tracking-wider text-[#b47b00]">
-                Darkhwast Moasool Ho Gayi
-              </p>
+                        {/* Success Icon */}
+                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e5f5ec] text-[#087F70] ring-4 ring-[#e5f5ec]/60">
+                            <CheckCircle2 size={34} strokeWidth={2} />
+                        </div>
 
-              <h4 className="mt-1 text-base font-extrabold text-[#142129]">
-                Aap ka paigham wakeel sahib ko bhej diya gaya hai
-              </h4>
+                        <h2 className="mt-5 text-lg font-extrabold text-[#142129]">
+                            Request Received!
+                        </h2>
 
-              <p className="mt-2 text-s leading-relaxed text-[#142129]/80">
-                
-                <span className="font-bold text-[#0f766e]">
-                  Wakeel sahib jald hi aap se WhatsApp par rabta karein gay.
-                </span>
-              </p>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">
+                            Your legal assistance request has been submitted successfully.
+                        </p>
 
-              <div className="mt-4 rounded-xl border border-[#142129]/10 bg-[#f7f4ed] px-3 py-2 text-[11px] text-[#142129]/90">
-                Yeh window chand lamhon mein khud band ho jaye gi.
-              </div>
-            </div>
-          </div>
-        )}
+                        <div className="mt-4 rounded-xl border border-[#d9e9df] bg-[#f2f8f3] px-4 py-3">
+                            <MessageCircle
+                                size={21}
+                                className="mx-auto mb-2 text-[#087F70]"
+                            />
+
+                            <p className="text-sm font-semibold leading-6 text-[#087F70]">
+                                Our lawyer will contact you shortly on WhatsApp.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={resetAndCloseAll}
+                            className="mt-5 w-full rounded-xl bg-[#087F70] px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#066b5e]"
+                        >
+                            OK, Thank You
+                        </button>
+
+                    </div>
+                </div>
+            )}
       </div>
     </div>
   );

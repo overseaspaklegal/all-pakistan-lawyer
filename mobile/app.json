@@ -4,7 +4,7 @@
     "slug": "all-pakistan-lawyers",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/apl.jpeg",
+    "icon": "./assets/images/law_scales.png",
     "scheme": "mobile",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -13,7 +13,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#172b42",
-        "foregroundImage": "./assets/images/apl-icon.png"
+        "foregroundImage": "./assets/images/apl-pak-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.allpakistanlawyers.allpakistanlawyers"
@@ -27,8 +27,8 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#172b42",
-          "image": "./assets/images/apl-pak-icon.png",
+          "backgroundColor": "#1B314D",
+          "image": "./assets/images/apl-spl-icon.png",
           "imageWidth": 180
         }
       ]

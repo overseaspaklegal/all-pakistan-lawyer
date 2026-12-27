@@ -13,6 +13,7 @@ import ContactUsPage from "./pages/ContactPage";
 import ForLawyersPage from "./pages/ForLawyersPage";
 import { useEffect } from "react";
 import { useLocation, Route, Routes } from "react-router-dom";
+import WhatsAppContact from "./pages/WhatsappContact";
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/password-reset" element={<PasswordReset />} />
           <Route path="/contact" element={<ContactUsPage />} />
           <Route path="/for-lawyers" element={<ForLawyersPage />} />
+          <Route path="/whatsapp-contact" element={<WhatsAppContact />} />
         </Route>
       </Routes>
       <WhatsAppButton />
