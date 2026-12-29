@@ -1,57 +1,2366 @@
-
 [
-  { "city": "Abbottabad", "value": "Abbottabad" },
-  { "city": "Attock", "value": "Attock" },
-  { "city": "Bahawalnagar", "value": "Bahawalnagar" },
-  { "city": "Bahawalpur", "value": "Bahawalpur" },
-  { "city": "Bannu", "value": "Bannu" },
-  { "city": "Bhakkar", "value": "Bhakkar" },
-  { "city": "Chakwal", "value": "Chakwal" },
-  { "city": "Charsadda", "value": "Charsadda" },
-  { "city": "Chiniot", "value": "Chiniot" },
-  { "city": "Dera Ghazi Khan", "value": "Dera Ghazi Khan" },
-  { "city": "Dera Ismail Khan", "value": "Dera Ismail Khan" },
-  { "city": "Faisalabad", "value": "Faisalabad" },
-  { "city": "Gujranwala", "value": "Gujranwala" },
-  { "city": "Gujrat", "value": "Gujrat" },
-  { "city": "Hafizabad", "value": "Hafizabad" },
-  { "city": "Hyderabad", "value": "Hyderabad" },
-  { "city": "Islamabad", "value": "Islamabad" },
-  { "city": "Jacobabad", "value": "Jacobabad" },
-  { "city": "Jhang", "value": "Jhang" },
-  { "city": "Jhelum", "value": "Jhelum" },
-  { "city": "Karachi", "value": "Karachi" },
-  { "city": "Kasur", "value": "Kasur" },
-  { "city": "Khanewal", "value": "Khanewal" },
-  { "city": "Khushab", "value": "Khushab" },
-  { "city": "Kohat", "value": "Kohat" },
-  { "city": "Lahore", "value": "Lahore" },
-  { "city": "Larkana", "value": "Larkana" },
-  { "city": "Layyah", "value": "Layyah" },
-  { "city": "Lodhran", "value": "Lodhran" },
-  { "city": "Mandi Bahauddin", "value": "Mandi Bahauddin" },
-  { "city": "Mansehra", "value": "Mansehra" },
-  { "city": "Mardan", "value": "Mardan" },
-  { "city": "Mianwali", "value": "Mianwali" },
-  { "city": "Mirpur", "value": "Mirpur" },
-  { "city": "Mirpur Khas", "value": "Mirpur Khas" },
-  { "city": "Multan", "value": "Multan" },
-  { "city": "Muzaffargarh", "value": "Muzaffargarh" },
-  { "city": "Nankana Sahib", "value": "Nankana Sahib" },
-  { "city": "Narowal", "value": "Narowal" },
-  { "city": "Nawabshah", "value": "Nawabshah" },
-  { "city": "Okara", "value": "Okara" },
-  { "city": "Pakpattan", "value": "Pakpattan" },
-  { "city": "Peshawar", "value": "Peshawar" },
-  { "city": "Quetta", "value": "Quetta" },
-  { "city": "Rahim Yar Khan", "value": "Rahim Yar Khan" },
-  { "city": "Rawalpindi", "value": "Rawalpindi" },
-  { "city": "Sahiwal", "value": "Sahiwal" },
-  { "city": "Sargodha", "value": "Sargodha" },
-  { "city": "Sheikhupura", "value": "Sheikhupura" },
-  { "city": "Sialkot", "value": "Sialkot" },
-  { "city": "Sukkur", "value": "Sukkur" },
-  { "city": "Swabi", "value": "Swabi" },
-  { "city": "Toba Tek Singh", "value": "Toba Tek Singh" },
-  { "city": "Vehari", "value": "Vehari" }
+  {
+    "city": "18-Hazari",
+    "value": "18-Hazari"
+  },
+  {
+    "city": "Abbottabad",
+    "value": "Abbottabad"
+  },
+  {
+    "city": "Adenzai",
+    "value": "Adenzai"
+  },
+  {
+    "city": "Ahmadpur East",
+    "value": "Ahmadpur East"
+  },
+  {
+    "city": "Ahmadpur Sial",
+    "value": "Ahmadpur Sial"
+  },
+  {
+    "city": "Airport",
+    "value": "Airport"
+  },
+  {
+    "city": "Alipur",
+    "value": "Alipur"
+  },
+  {
+    "city": "Allai",
+    "value": "Allai"
+  },
+  {
+    "city": "Alpuri",
+    "value": "Alpuri"
+  },
+  {
+    "city": "Ambar Utman Khel",
+    "value": "Ambar Utman Khel"
+  },
+  {
+    "city": "Aram Bagh",
+    "value": "Aram Bagh"
+  },
+  {
+    "city": "Aranji",
+    "value": "Aranji"
+  },
+  {
+    "city": "Arif Wala",
+    "value": "Arif Wala"
+  },
+  {
+    "city": "Ashwat",
+    "value": "Ashwat"
+  },
+  {
+    "city": "Attock",
+    "value": "Attock"
+  },
+  {
+    "city": "Awaran",
+    "value": "Awaran"
+  },
+  {
+    "city": "Baba Kot",
+    "value": "Baba Kot"
+  },
+  {
+    "city": "Babuzai",
+    "value": "Babuzai"
+  },
+  {
+    "city": "Badhber",
+    "value": "Badhber"
+  },
+  {
+    "city": "Badin",
+    "value": "Badin"
+  },
+  {
+    "city": "Badini",
+    "value": "Badini"
+  },
+  {
+    "city": "Baffa Pakhal",
+    "value": "Baffa Pakhal"
+  },
+  {
+    "city": "Bahawalnagar",
+    "value": "Bahawalnagar"
+  },
+  {
+    "city": "Bahawalpur City",
+    "value": "Bahawalpur City"
+  },
+  {
+    "city": "Bahawalpur Saddar",
+    "value": "Bahawalpur Saddar"
+  },
+  {
+    "city": "Baiker",
+    "value": "Baiker"
+  },
+  {
+    "city": "Bakka Khel",
+    "value": "Bakka Khel"
+  },
+  {
+    "city": "Bakrani",
+    "value": "Bakrani"
+  },
+  {
+    "city": "Balakot",
+    "value": "Balakot"
+  },
+  {
+    "city": "Balanari",
+    "value": "Balanari"
+  },
+  {
+    "city": "Baldia",
+    "value": "Baldia"
+  },
+  {
+    "city": "Balnigore",
+    "value": "Balnigore"
+  },
+  {
+    "city": "Banda Daud Shah",
+    "value": "Banda Daud Shah"
+  },
+  {
+    "city": "Bankand Ranolia",
+    "value": "Bankand Ranolia"
+  },
+  {
+    "city": "Bannu",
+    "value": "Bannu"
+  },
+  {
+    "city": "Bar Chamer Kand",
+    "value": "Bar Chamer Kand"
+  },
+  {
+    "city": "Bara",
+    "value": "Bara"
+  },
+  {
+    "city": "Barang",
+    "value": "Barang"
+  },
+  {
+    "city": "Barikot",
+    "value": "Barikot"
+  },
+  {
+    "city": "Barkhan",
+    "value": "Barkhan"
+  },
+  {
+    "city": "Barshore",
+    "value": "Barshore"
+  },
+  {
+    "city": "Batagram",
+    "value": "Batagram"
+  },
+  {
+    "city": "Battaira",
+    "value": "Battaira"
+  },
+  {
+    "city": "Behrain",
+    "value": "Behrain"
+  },
+  {
+    "city": "Bela",
+    "value": "Bela"
+  },
+  {
+    "city": "Besima",
+    "value": "Besima"
+  },
+  {
+    "city": "Bettani",
+    "value": "Bettani"
+  },
+  {
+    "city": "Bhag",
+    "value": "Bhag"
+  },
+  {
+    "city": "Bhakkar",
+    "value": "Bhakkar"
+  },
+  {
+    "city": "Bhalwal",
+    "value": "Bhalwal"
+  },
+  {
+    "city": "Bhawana",
+    "value": "Bhawana"
+  },
+  {
+    "city": "Bhera",
+    "value": "Bhera"
+  },
+  {
+    "city": "Bhiria",
+    "value": "Bhiria"
+  },
+  {
+    "city": "Bin Qasim",
+    "value": "Bin Qasim"
+  },
+  {
+    "city": "Birmil",
+    "value": "Birmil"
+  },
+  {
+    "city": "Bisham",
+    "value": "Bisham"
+  },
+  {
+    "city": "Bori",
+    "value": "Bori"
+  },
+  {
+    "city": "Bostan",
+    "value": "Bostan"
+  },
+  {
+    "city": "Bulaida",
+    "value": "Bulaida"
+  },
+  {
+    "city": "Bulri Shah Karim",
+    "value": "Bulri Shah Karim"
+  },
+  {
+    "city": "Burewala",
+    "value": "Burewala"
+  },
+  {
+    "city": "Central",
+    "value": "Central"
+  },
+  {
+    "city": "Central Kurram F.R",
+    "value": "Central Kurram F.R"
+  },
+  {
+    "city": "Chachro",
+    "value": "Chachro"
+  },
+  {
+    "city": "Chagai",
+    "value": "Chagai"
+  },
+  {
+    "city": "Chagharzai",
+    "value": "Chagharzai"
+  },
+  {
+    "city": "Chak Jhumra",
+    "value": "Chak Jhumra"
+  },
+  {
+    "city": "Chakisar",
+    "value": "Chakisar"
+  },
+  {
+    "city": "Chakwal",
+    "value": "Chakwal"
+  },
+  {
+    "city": "Cham Kani",
+    "value": "Cham Kani"
+  },
+  {
+    "city": "Chaman City",
+    "value": "Chaman City"
+  },
+  {
+    "city": "Chaman Saddar",
+    "value": "Chaman Saddar"
+  },
+  {
+    "city": "Chamber",
+    "value": "Chamber"
+  },
+  {
+    "city": "Charbagh",
+    "value": "Charbagh"
+  },
+  {
+    "city": "Charsadda",
+    "value": "Charsadda"
+  },
+  {
+    "city": "Chattar",
+    "value": "Chattar"
+  },
+  {
+    "city": "Chichawatni",
+    "value": "Chichawatni"
+  },
+  {
+    "city": "Chiniot",
+    "value": "Chiniot"
+  },
+  {
+    "city": "Chishtian",
+    "value": "Chishtian"
+  },
+  {
+    "city": "Chitral",
+    "value": "Chitral"
+  },
+  {
+    "city": "Choa Saidan Shah",
+    "value": "Choa Saidan Shah"
+  },
+  {
+    "city": "Choubara",
+    "value": "Choubara"
+  },
+  {
+    "city": "Chowk Sarwar Shaheed",
+    "value": "Chowk Sarwar Shaheed"
+  },
+  {
+    "city": "Chunian",
+    "value": "Chunian"
+  },
+  {
+    "city": "City",
+    "value": "City"
+  },
+  {
+    "city": "Civil Lines",
+    "value": "Civil Lines"
+  },
+  {
+    "city": "Dadu",
+    "value": "Dadu"
+  },
+  {
+    "city": "Daggar",
+    "value": "Daggar"
+  },
+  {
+    "city": "Daharki",
+    "value": "Daharki"
+  },
+  {
+    "city": "Dahli",
+    "value": "Dahli"
+  },
+  {
+    "city": "Dak",
+    "value": "Dak"
+  },
+  {
+    "city": "Dalbandin",
+    "value": "Dalbandin"
+  },
+  {
+    "city": "Daraban",
+    "value": "Daraban"
+  },
+  {
+    "city": "Darband",
+    "value": "Darband"
+  },
+  {
+    "city": "Darra Adam Khel",
+    "value": "Darra Adam Khel"
+  },
+  {
+    "city": "Darya Khan",
+    "value": "Darya Khan"
+  },
+  {
+    "city": "Dasht",
+    "value": "Dasht"
+  },
+  {
+    "city": "Dasht",
+    "value": "Dasht"
+  },
+  {
+    "city": "Dasht E Goran",
+    "value": "Dasht E Goran"
+  },
+  {
+    "city": "Daska",
+    "value": "Daska"
+  },
+  {
+    "city": "Dassu",
+    "value": "Dassu"
+  },
+  {
+    "city": "Datta Khel",
+    "value": "Datta Khel"
+  },
+  {
+    "city": "Daur",
+    "value": "Daur"
+  },
+  {
+    "city": "Daur Mera",
+    "value": "Daur Mera"
+  },
+  {
+    "city": "De-Excluded Area Rajanpur",
+    "value": "De-Excluded Area Rajanpur"
+  },
+  {
+    "city": "Depalpur",
+    "value": "Depalpur"
+  },
+  {
+    "city": "Dera Bugti",
+    "value": "Dera Bugti"
+  },
+  {
+    "city": "Dera Ghazi Khan",
+    "value": "Dera Ghazi Khan"
+  },
+  {
+    "city": "Dera Ismail Khan",
+    "value": "Dera Ismail Khan"
+  },
+  {
+    "city": "Dera Murad Jamali",
+    "value": "Dera Murad Jamali"
+  },
+  {
+    "city": "Dhadar",
+    "value": "Dhadar"
+  },
+  {
+    "city": "Digri",
+    "value": "Digri"
+  },
+  {
+    "city": "Dina",
+    "value": "Dina"
+  },
+  {
+    "city": "Diplo",
+    "value": "Diplo"
+  },
+  {
+    "city": "Dir",
+    "value": "Dir"
+  },
+  {
+    "city": "Dobandi",
+    "value": "Dobandi"
+  },
+  {
+    "city": "Dokri",
+    "value": "Dokri"
+  },
+  {
+    "city": "Domel",
+    "value": "Domel"
+  },
+  {
+    "city": "Dossali",
+    "value": "Dossali"
+  },
+  {
+    "city": "Drazanda",
+    "value": "Drazanda"
+  },
+  {
+    "city": "Drosh",
+    "value": "Drosh"
+  },
+  {
+    "city": "Drug",
+    "value": "Drug"
+  },
+  {
+    "city": "Duki",
+    "value": "Duki"
+  },
+  {
+    "city": "Dunyapur",
+    "value": "Dunyapur"
+  },
+  {
+    "city": "Dureji",
+    "value": "Dureji"
+  },
+  {
+    "city": "Faisalabad City",
+    "value": "Faisalabad City"
+  },
+  {
+    "city": "Faisalabad Sadar",
+    "value": "Faisalabad Sadar"
+  },
+  {
+    "city": "Faiz Ganj",
+    "value": "Faiz Ganj"
+  },
+  {
+    "city": "Faridabad",
+    "value": "Faridabad"
+  },
+  {
+    "city": "Fateh Jang",
+    "value": "Fateh Jang"
+  },
+  {
+    "city": "Ferozabad",
+    "value": "Ferozabad"
+  },
+  {
+    "city": "Ferozewala",
+    "value": "Ferozewala"
+  },
+  {
+    "city": "Fort Abbas",
+    "value": "Fort Abbas"
+  },
+  {
+    "city": "Gadap",
+    "value": "Gadap"
+  },
+  {
+    "city": "Gaddani",
+    "value": "Gaddani"
+  },
+  {
+    "city": "Gadezai",
+    "value": "Gadezai"
+  },
+  {
+    "city": "Gagra",
+    "value": "Gagra"
+  },
+  {
+    "city": "Gambat",
+    "value": "Gambat"
+  },
+  {
+    "city": "Gandakha",
+    "value": "Gandakha"
+  },
+  {
+    "city": "Gandawa",
+    "value": "Gandawa"
+  },
+  {
+    "city": "Garden",
+    "value": "Garden"
+  },
+  {
+    "city": "Garhi Khairo",
+    "value": "Garhi Khairo"
+  },
+  {
+    "city": "Garhi Yasin",
+    "value": "Garhi Yasin"
+  },
+  {
+    "city": "Gazg",
+    "value": "Gazg"
+  },
+  {
+    "city": "Ghari Kapoora",
+    "value": "Ghari Kapoora"
+  },
+  {
+    "city": "Gharyum",
+    "value": "Gharyum"
+  },
+  {
+    "city": "Ghazi",
+    "value": "Ghazi"
+  },
+  {
+    "city": "Ghazni Khel",
+    "value": "Ghazni Khel"
+  },
+  {
+    "city": "Ghorabari",
+    "value": "Ghorabari"
+  },
+  {
+    "city": "Ghotki",
+    "value": "Ghotki"
+  },
+  {
+    "city": "Ghulam Khan",
+    "value": "Ghulam Khan"
+  },
+  {
+    "city": "Gichk",
+    "value": "Gichk"
+  },
+  {
+    "city": "Gidder",
+    "value": "Gidder"
+  },
+  {
+    "city": "Gishkore",
+    "value": "Gishkore"
+  },
+  {
+    "city": "Gojra",
+    "value": "Gojra"
+  },
+  {
+    "city": "Golarchi (S.F. Rahu)",
+    "value": "Golarchi (S.F. Rahu)"
+  },
+  {
+    "city": "Gowargo",
+    "value": "Gowargo"
+  },
+  {
+    "city": "Gresha",
+    "value": "Gresha"
+  },
+  {
+    "city": "Grisani",
+    "value": "Grisani"
+  },
+  {
+    "city": "Gujar Khan",
+    "value": "Gujar Khan"
+  },
+  {
+    "city": "Gujranwala City",
+    "value": "Gujranwala City"
+  },
+  {
+    "city": "Gujranwala Saddar",
+    "value": "Gujranwala Saddar"
+  },
+  {
+    "city": "Gujrat",
+    "value": "Gujrat"
+  },
+  {
+    "city": "Gulberg",
+    "value": "Gulberg"
+  },
+  {
+    "city": "Gulistan",
+    "value": "Gulistan"
+  },
+  {
+    "city": "Gulshan-e-Iqbal",
+    "value": "Gulshan-e-Iqbal"
+  },
+  {
+    "city": "Gulzar-e-Hijri",
+    "value": "Gulzar-e-Hijri"
+  },
+  {
+    "city": "Gumbat",
+    "value": "Gumbat"
+  },
+  {
+    "city": "Gwadar",
+    "value": "Gwadar"
+  },
+  {
+    "city": "Hafizabad",
+    "value": "Hafizabad"
+  },
+  {
+    "city": "Hair Din",
+    "value": "Hair Din"
+  },
+  {
+    "city": "Hala",
+    "value": "Hala"
+  },
+  {
+    "city": "Halim Zai",
+    "value": "Halim Zai"
+  },
+  {
+    "city": "Hangu",
+    "value": "Hangu"
+  },
+  {
+    "city": "Harban Bhasha",
+    "value": "Harban Bhasha"
+  },
+  {
+    "city": "Haripur",
+    "value": "Haripur"
+  },
+  {
+    "city": "Harnai",
+    "value": "Harnai"
+  },
+  {
+    "city": "Haroonabad",
+    "value": "Haroonabad"
+  },
+  {
+    "city": "Hasan Abdal",
+    "value": "Hasan Abdal"
+  },
+  {
+    "city": "Hasilpur",
+    "value": "Hasilpur"
+  },
+  {
+    "city": "Hassan Khel",
+    "value": "Hassan Khel"
+  },
+  {
+    "city": "Havelian",
+    "value": "Havelian"
+  },
+  {
+    "city": "Hazro",
+    "value": "Hazro"
+  },
+  {
+    "city": "Hoshab",
+    "value": "Hoshab"
+  },
+  {
+    "city": "Hub",
+    "value": "Hub"
+  },
+  {
+    "city": "Hurram Zai",
+    "value": "Hurram Zai"
+  },
+  {
+    "city": "Hussain Bux Mari",
+    "value": "Hussain Bux Mari"
+  },
+  {
+    "city": "Hyderabad",
+    "value": "Hyderabad"
+  },
+  {
+    "city": "Hyderabad City",
+    "value": "Hyderabad City"
+  },
+  {
+    "city": "Ibrahim Hydri",
+    "value": "Ibrahim Hydri"
+  },
+  {
+    "city": "Isakhel",
+    "value": "Isakhel"
+  },
+  {
+    "city": "Islamabad",
+    "value": "Islamabad"
+  },
+  {
+    "city": "Islamkot",
+    "value": "Islamkot"
+  },
+  {
+    "city": "Ismail Zai",
+    "value": "Ismail Zai"
+  },
+  {
+    "city": "Jacobabad",
+    "value": "Jacobabad"
+  },
+  {
+    "city": "Jahanian",
+    "value": "Jahanian"
+  },
+  {
+    "city": "Jaheen Parome",
+    "value": "Jaheen Parome"
+  },
+  {
+    "city": "Jalalpur Pirwala",
+    "value": "Jalalpur Pirwala"
+  },
+  {
+    "city": "Jam Nawaz Ali",
+    "value": "Jam Nawaz Ali"
+  },
+  {
+    "city": "Jampur",
+    "value": "Jampur"
+  },
+  {
+    "city": "Jamrud",
+    "value": "Jamrud"
+  },
+  {
+    "city": "Jamshed Quarters",
+    "value": "Jamshed Quarters"
+  },
+  {
+    "city": "Jand",
+    "value": "Jand"
+  },
+  {
+    "city": "Jandola",
+    "value": "Jandola"
+  },
+  {
+    "city": "Jaranwala",
+    "value": "Jaranwala"
+  },
+  {
+    "city": "Jati",
+    "value": "Jati"
+  },
+  {
+    "city": "Jatoi",
+    "value": "Jatoi"
+  },
+  {
+    "city": "Jehangira",
+    "value": "Jehangira"
+  },
+  {
+    "city": "Jhal Jao",
+    "value": "Jhal Jao"
+  },
+  {
+    "city": "Jhal Magsi",
+    "value": "Jhal Magsi"
+  },
+  {
+    "city": "Jhando Mari",
+    "value": "Jhando Mari"
+  },
+  {
+    "city": "Jhang",
+    "value": "Jhang"
+  },
+  {
+    "city": "Jhat Pat",
+    "value": "Jhat Pat"
+  },
+  {
+    "city": "Jhelum",
+    "value": "Jhelum"
+  },
+  {
+    "city": "Jhudo",
+    "value": "Jhudo"
+  },
+  {
+    "city": "Jiwani",
+    "value": "Jiwani"
+  },
+  {
+    "city": "Johan",
+    "value": "Johan"
+  },
+  {
+    "city": "Johi",
+    "value": "Johi"
+  },
+  {
+    "city": "Judba",
+    "value": "Judba"
+  },
+  {
+    "city": "Kabal",
+    "value": "Kabal"
+  },
+  {
+    "city": "Kabirwala",
+    "value": "Kabirwala"
+  },
+  {
+    "city": "Kag",
+    "value": "Kag"
+  },
+  {
+    "city": "Kahan",
+    "value": "Kahan"
+  },
+  {
+    "city": "Kahror Pacca",
+    "value": "Kahror Pacca"
+  },
+  {
+    "city": "Kahuta",
+    "value": "Kahuta"
+  },
+  {
+    "city": "Kakar Khurasan",
+    "value": "Kakar Khurasan"
+  },
+  {
+    "city": "Kakki",
+    "value": "Kakki"
+  },
+  {
+    "city": "Kalat",
+    "value": "Kalat"
+  },
+  {
+    "city": "Kallar Kahar",
+    "value": "Kallar Kahar"
+  },
+  {
+    "city": "Kallar Sayaddan",
+    "value": "Kallar Sayaddan"
+  },
+  {
+    "city": "Kaloi",
+    "value": "Kaloi"
+  },
+  {
+    "city": "Kalur Kot",
+    "value": "Kalur Kot"
+  },
+  {
+    "city": "Kamalia",
+    "value": "Kamalia"
+  },
+  {
+    "city": "Kambar Ali Khan",
+    "value": "Kambar Ali Khan"
+  },
+  {
+    "city": "Kamoke",
+    "value": "Kamoke"
+  },
+  {
+    "city": "Kan Mehtarzai",
+    "value": "Kan Mehtarzai"
+  },
+  {
+    "city": "Kandhkot",
+    "value": "Kandhkot"
+  },
+  {
+    "city": "Kandia",
+    "value": "Kandia"
+  },
+  {
+    "city": "Kandiaro",
+    "value": "Kandiaro"
+  },
+  {
+    "city": "Kanraj",
+    "value": "Kanraj"
+  },
+  {
+    "city": "Karak",
+    "value": "Karak"
+  },
+  {
+    "city": "Karakh",
+    "value": "Karakh"
+  },
+  {
+    "city": "Karezat",
+    "value": "Karezat"
+  },
+  {
+    "city": "Karor Lal Esan",
+    "value": "Karor Lal Esan"
+  },
+  {
+    "city": "Kashatoo",
+    "value": "Kashatoo"
+  },
+  {
+    "city": "Kashmore",
+    "value": "Kashmore"
+  },
+  {
+    "city": "Kasur",
+    "value": "Kasur"
+  },
+  {
+    "city": "Katlang",
+    "value": "Katlang"
+  },
+  {
+    "city": "Kazi Ahmed",
+    "value": "Kazi Ahmed"
+  },
+  {
+    "city": "Keamari",
+    "value": "Keamari"
+  },
+  {
+    "city": "Keti Bunder",
+    "value": "Keti Bunder"
+  },
+  {
+    "city": "Khad Kocha",
+    "value": "Khad Kocha"
+  },
+  {
+    "city": "Khado Khel",
+    "value": "Khado Khel"
+  },
+  {
+    "city": "Khairpur",
+    "value": "Khairpur"
+  },
+  {
+    "city": "Khairpur Nathan Shah",
+    "value": "Khairpur Nathan Shah"
+  },
+  {
+    "city": "Khairpur Tamewali",
+    "value": "Khairpur Tamewali"
+  },
+  {
+    "city": "Khander",
+    "value": "Khander"
+  },
+  {
+    "city": "Khanewal",
+    "value": "Khanewal"
+  },
+  {
+    "city": "Khangarh",
+    "value": "Khangarh"
+  },
+  {
+    "city": "Khanpur",
+    "value": "Khanpur"
+  },
+  {
+    "city": "Khanpur",
+    "value": "Khanpur"
+  },
+  {
+    "city": "Khanpur",
+    "value": "Khanpur"
+  },
+  {
+    "city": "Khar Bajaur",
+    "value": "Khar Bajaur"
+  },
+  {
+    "city": "Kharan",
+    "value": "Kharan"
+  },
+  {
+    "city": "Kharian",
+    "value": "Kharian"
+  },
+  {
+    "city": "Kharo Chan",
+    "value": "Kharo Chan"
+  },
+  {
+    "city": "Khattan",
+    "value": "Khattan"
+  },
+  {
+    "city": "Khawazakhela",
+    "value": "Khawazakhela"
+  },
+  {
+    "city": "Khipro",
+    "value": "Khipro"
+  },
+  {
+    "city": "Khoast",
+    "value": "Khoast"
+  },
+  {
+    "city": "Khushab",
+    "value": "Khushab"
+  },
+  {
+    "city": "Khuzdar",
+    "value": "Khuzdar"
+  },
+  {
+    "city": "Killa Abdullah",
+    "value": "Killa Abdullah"
+  },
+  {
+    "city": "Killa Saifullah",
+    "value": "Killa Saifullah"
+  },
+  {
+    "city": "Kingri",
+    "value": "Kingri"
+  },
+  {
+    "city": "Kingri",
+    "value": "Kingri"
+  },
+  {
+    "city": "Kirdgap",
+    "value": "Kirdgap"
+  },
+  {
+    "city": "Koh-e-Suleman",
+    "value": "Koh-e-Suleman"
+  },
+  {
+    "city": "Kohat",
+    "value": "Kohat"
+  },
+  {
+    "city": "Kohlu",
+    "value": "Kohlu"
+  },
+  {
+    "city": "Korak Jhao",
+    "value": "Korak Jhao"
+  },
+  {
+    "city": "Korangi",
+    "value": "Korangi"
+  },
+  {
+    "city": "Kot Addu",
+    "value": "Kot Addu"
+  },
+  {
+    "city": "Kot Chhutta",
+    "value": "Kot Chhutta"
+  },
+  {
+    "city": "Kot Diji",
+    "value": "Kot Diji"
+  },
+  {
+    "city": "Kot Ghulam Muhammad",
+    "value": "Kot Ghulam Muhammad"
+  },
+  {
+    "city": "Kot Mandai",
+    "value": "Kot Mandai"
+  },
+  {
+    "city": "Kot Momin",
+    "value": "Kot Momin"
+  },
+  {
+    "city": "Kot Radha Kishan",
+    "value": "Kot Radha Kishan"
+  },
+  {
+    "city": "Kotli Sattian",
+    "value": "Kotli Sattian"
+  },
+  {
+    "city": "Kotri",
+    "value": "Kotri"
+  },
+  {
+    "city": "Kuchlak",
+    "value": "Kuchlak"
+  },
+  {
+    "city": "Kulachi",
+    "value": "Kulachi"
+  },
+  {
+    "city": "Kunri",
+    "value": "Kunri"
+  },
+  {
+    "city": "Lachi",
+    "value": "Lachi"
+  },
+  {
+    "city": "Ladha",
+    "value": "Ladha"
+  },
+  {
+    "city": "Lahore",
+    "value": "Lahore"
+  },
+  {
+    "city": "Lahore Cantt",
+    "value": "Lahore Cantt"
+  },
+  {
+    "city": "Lahore City",
+    "value": "Lahore City"
+  },
+  {
+    "city": "Lakhi",
+    "value": "Lakhi"
+  },
+  {
+    "city": "Lakhra",
+    "value": "Lakhra"
+  },
+  {
+    "city": "Lakki Marwat",
+    "value": "Lakki Marwat"
+  },
+  {
+    "city": "Lal Qila",
+    "value": "Lal Qila"
+  },
+  {
+    "city": "Lalian",
+    "value": "Lalian"
+  },
+  {
+    "city": "Landhi",
+    "value": "Landhi"
+  },
+  {
+    "city": "Landhi",
+    "value": "Landhi"
+  },
+  {
+    "city": "Landi Kotal",
+    "value": "Landi Kotal"
+  },
+  {
+    "city": "Larjum",
+    "value": "Larjum"
+  },
+  {
+    "city": "Larkana",
+    "value": "Larkana"
+  },
+  {
+    "city": "Latifabad",
+    "value": "Latifabad"
+  },
+  {
+    "city": "Lawa",
+    "value": "Lawa"
+  },
+  {
+    "city": "Layyah",
+    "value": "Layyah"
+  },
+  {
+    "city": "Lehri",
+    "value": "Lehri"
+  },
+  {
+    "city": "Liaquat Pur",
+    "value": "Liaquat Pur"
+  },
+  {
+    "city": "Liaquatabad",
+    "value": "Liaquatabad"
+  },
+  {
+    "city": "Liari",
+    "value": "Liari"
+  },
+  {
+    "city": "Lodhran",
+    "value": "Lodhran"
+  },
+  {
+    "city": "Loiband",
+    "value": "Loiband"
+  },
+  {
+    "city": "Lora",
+    "value": "Lora"
+  },
+  {
+    "city": "Loti",
+    "value": "Loti"
+  },
+  {
+    "city": "Lower",
+    "value": "Lower"
+  },
+  {
+    "city": "Lower Kurram",
+    "value": "Lower Kurram"
+  },
+  {
+    "city": "Lower Tanawal",
+    "value": "Lower Tanawal"
+  },
+  {
+    "city": "Luni",
+    "value": "Luni"
+  },
+  {
+    "city": "Lyari",
+    "value": "Lyari"
+  },
+  {
+    "city": "Mach",
+    "value": "Mach"
+  },
+  {
+    "city": "Mailsi",
+    "value": "Mailsi"
+  },
+  {
+    "city": "Makin",
+    "value": "Makin"
+  },
+  {
+    "city": "Malakwal",
+    "value": "Malakwal"
+  },
+  {
+    "city": "Malam",
+    "value": "Malam"
+  },
+  {
+    "city": "Mamund",
+    "value": "Mamund"
+  },
+  {
+    "city": "Mand",
+    "value": "Mand"
+  },
+  {
+    "city": "Mandanr",
+    "value": "Mandanr"
+  },
+  {
+    "city": "Mandi Bahauddin",
+    "value": "Mandi Bahauddin"
+  },
+  {
+    "city": "Manghopir",
+    "value": "Manghopir"
+  },
+  {
+    "city": "Mangochar",
+    "value": "Mangochar"
+  },
+  {
+    "city": "Manjhand",
+    "value": "Manjhand"
+  },
+  {
+    "city": "Manjhipur",
+    "value": "Manjhipur"
+  },
+  {
+    "city": "Mankera",
+    "value": "Mankera"
+  },
+  {
+    "city": "Mansehra",
+    "value": "Mansehra"
+  },
+  {
+    "city": "Mardan",
+    "value": "Mardan"
+  },
+  {
+    "city": "Martung",
+    "value": "Martung"
+  },
+  {
+    "city": "Mashkai",
+    "value": "Mashkai"
+  },
+  {
+    "city": "Mashkhel",
+    "value": "Mashkhel"
+  },
+  {
+    "city": "Mastuj",
+    "value": "Mastuj"
+  },
+  {
+    "city": "Mastung",
+    "value": "Mastung"
+  },
+  {
+    "city": "Mathra",
+    "value": "Mathra"
+  },
+  {
+    "city": "Matiari",
+    "value": "Matiari"
+  },
+  {
+    "city": "Matli",
+    "value": "Matli"
+  },
+  {
+    "city": "Matta",
+    "value": "Matta"
+  },
+  {
+    "city": "Mauripur",
+    "value": "Mauripur"
+  },
+  {
+    "city": "Mawand",
+    "value": "Mawand"
+  },
+  {
+    "city": "Mehar",
+    "value": "Mehar"
+  },
+  {
+    "city": "Mehrabpur",
+    "value": "Mehrabpur"
+  },
+  {
+    "city": "Mekhtar",
+    "value": "Mekhtar"
+  },
+  {
+    "city": "Meryan",
+    "value": "Meryan"
+  },
+  {
+    "city": "Mian Channu",
+    "value": "Mian Channu"
+  },
+  {
+    "city": "Mianwali",
+    "value": "Mianwali"
+  },
+  {
+    "city": "Minchinabad",
+    "value": "Minchinabad"
+  },
+  {
+    "city": "Mir Ali",
+    "value": "Mir Ali"
+  },
+  {
+    "city": "Mir Hassan Khosa",
+    "value": "Mir Hassan Khosa"
+  },
+  {
+    "city": "Miran Shah",
+    "value": "Miran Shah"
+  },
+  {
+    "city": "Miro Khan",
+    "value": "Miro Khan"
+  },
+  {
+    "city": "Mirpur",
+    "value": "Mirpur"
+  },
+  {
+    "city": "Mirpur Bathoro",
+    "value": "Mirpur Bathoro"
+  },
+  {
+    "city": "Mirpur Khas",
+    "value": "Mirpur Khas"
+  },
+  {
+    "city": "Mirpur Mathelo",
+    "value": "Mirpur Mathelo"
+  },
+  {
+    "city": "Mirpur Sakro",
+    "value": "Mirpur Sakro"
+  },
+  {
+    "city": "Mirwah",
+    "value": "Mirwah"
+  },
+  {
+    "city": "Mithi",
+    "value": "Mithi"
+  },
+  {
+    "city": "Model Colony",
+    "value": "Model Colony"
+  },
+  {
+    "city": "Model Town",
+    "value": "Model Town"
+  },
+  {
+    "city": "Mominabad",
+    "value": "Mominabad"
+  },
+  {
+    "city": "Moola",
+    "value": "Moola"
+  },
+  {
+    "city": "Moro",
+    "value": "Moro"
+  },
+  {
+    "city": "Mulla Gori",
+    "value": "Mulla Gori"
+  },
+  {
+    "city": "Multan City",
+    "value": "Multan City"
+  },
+  {
+    "city": "Multan Saddar",
+    "value": "Multan Saddar"
+  },
+  {
+    "city": "Murad Memon",
+    "value": "Murad Memon"
+  },
+  {
+    "city": "Muridke",
+    "value": "Muridke"
+  },
+  {
+    "city": "Murree",
+    "value": "Murree"
+  },
+  {
+    "city": "Musakhel",
+    "value": "Musakhel"
+  },
+  {
+    "city": "Muslim Bagh",
+    "value": "Muslim Bagh"
+  },
+  {
+    "city": "Muzaffargarh",
+    "value": "Muzaffargarh"
+  },
+  {
+    "city": "Nag",
+    "value": "Nag"
+  },
+  {
+    "city": "Nagar Parkar",
+    "value": "Nagar Parkar"
+  },
+  {
+    "city": "Nal",
+    "value": "Nal"
+  },
+  {
+    "city": "Nana Sahib",
+    "value": "Nana Sahib"
+  },
+  {
+    "city": "Nankana Sahib",
+    "value": "Nankana Sahib"
+  },
+  {
+    "city": "Nara",
+    "value": "Nara"
+  },
+  {
+    "city": "Narowal",
+    "value": "Narowal"
+  },
+  {
+    "city": "Nasirabad",
+    "value": "Nasirabad"
+  },
+  {
+    "city": "Naushahro Feroze",
+    "value": "Naushahro Feroze"
+  },
+  {
+    "city": "Nawabshah",
+    "value": "Nawabshah"
+  },
+  {
+    "city": "Nawagai",
+    "value": "Nawagai"
+  },
+  {
+    "city": "Nazimabad",
+    "value": "Nazimabad"
+  },
+  {
+    "city": "New Karachi",
+    "value": "New Karachi"
+  },
+  {
+    "city": "New Sukkur",
+    "value": "New Sukkur"
+  },
+  {
+    "city": "Nokundi",
+    "value": "Nokundi"
+  },
+  {
+    "city": "Noor Pur",
+    "value": "Noor Pur"
+  },
+  {
+    "city": "North Nazimabad",
+    "value": "North Nazimabad"
+  },
+  {
+    "city": "Nowshera",
+    "value": "Nowshera"
+  },
+  {
+    "city": "Nowshera",
+    "value": "Nowshera"
+  },
+  {
+    "city": "Nowshera Virkan",
+    "value": "Nowshera Virkan"
+  },
+  {
+    "city": "Nushki",
+    "value": "Nushki"
+  },
+  {
+    "city": "Oghi",
+    "value": "Oghi"
+  },
+  {
+    "city": "Okara",
+    "value": "Okara"
+  },
+  {
+    "city": "Orangi",
+    "value": "Orangi"
+  },
+  {
+    "city": "Ormara",
+    "value": "Ormara"
+  },
+  {
+    "city": "Ornach",
+    "value": "Ornach"
+  },
+  {
+    "city": "Pabbi",
+    "value": "Pabbi"
+  },
+  {
+    "city": "Paharpur",
+    "value": "Paharpur"
+  },
+  {
+    "city": "Pakpattan",
+    "value": "Pakpattan"
+  },
+  {
+    "city": "Palas",
+    "value": "Palas"
+  },
+  {
+    "city": "Panhwar",
+    "value": "Panhwar"
+  },
+  {
+    "city": "Panjgur",
+    "value": "Panjgur"
+  },
+  {
+    "city": "Panjpai",
+    "value": "Panjpai"
+  },
+  {
+    "city": "Pano Aqil",
+    "value": "Pano Aqil"
+  },
+  {
+    "city": "Paroa",
+    "value": "Paroa"
+  },
+  {
+    "city": "Pasni",
+    "value": "Pasni"
+  },
+  {
+    "city": "Pasrur",
+    "value": "Pasrur"
+  },
+  {
+    "city": "Patkain",
+    "value": "Patkain"
+  },
+  {
+    "city": "Pattan",
+    "value": "Pattan"
+  },
+  {
+    "city": "Pattoki",
+    "value": "Pattoki"
+  },
+  {
+    "city": "Peshawar",
+    "value": "Peshawar"
+  },
+  {
+    "city": "Phalia",
+    "value": "Phalia"
+  },
+  {
+    "city": "Pind Dadan Khan",
+    "value": "Pind Dadan Khan"
+  },
+  {
+    "city": "Pindi Bhattian",
+    "value": "Pindi Bhattian"
+  },
+  {
+    "city": "Pindi Gheb",
+    "value": "Pindi Gheb"
+  },
+  {
+    "city": "Pindiali",
+    "value": "Pindiali"
+  },
+  {
+    "city": "Piplan",
+    "value": "Piplan"
+  },
+  {
+    "city": "Pir Koh",
+    "value": "Pir Koh"
+  },
+  {
+    "city": "Pirmahal",
+    "value": "Pirmahal"
+  },
+  {
+    "city": "Pishin",
+    "value": "Pishin"
+  },
+  {
+    "city": "Pishta Khara",
+    "value": "Pishta Khara"
+  },
+  {
+    "city": "Pithoro",
+    "value": "Pithoro"
+  },
+  {
+    "city": "Prang Ghar",
+    "value": "Prang Ghar"
+  },
+  {
+    "city": "Puran",
+    "value": "Puran"
+  },
+  {
+    "city": "Qadirabad",
+    "value": "Qadirabad"
+  },
+  {
+    "city": "Qasimabad",
+    "value": "Qasimabad"
+  },
+  {
+    "city": "Quaidabad",
+    "value": "Quaidabad"
+  },
+  {
+    "city": "Qubo Saeed Khan",
+    "value": "Qubo Saeed Khan"
+  },
+  {
+    "city": "Rahim Yar Khan",
+    "value": "Rahim Yar Khan"
+  },
+  {
+    "city": "Raiwind",
+    "value": "Raiwind"
+  },
+  {
+    "city": "Rajanpur",
+    "value": "Rajanpur"
+  },
+  {
+    "city": "Ratodero",
+    "value": "Ratodero"
+  },
+  {
+    "city": "Rawalpindi",
+    "value": "Rawalpindi"
+  },
+  {
+    "city": "Razar",
+    "value": "Razar"
+  },
+  {
+    "city": "Razmak",
+    "value": "Razmak"
+  },
+  {
+    "city": "Renala Khurd",
+    "value": "Renala Khurd"
+  },
+  {
+    "city": "Rohri",
+    "value": "Rohri"
+  },
+  {
+    "city": "Rojhan",
+    "value": "Rojhan"
+  },
+  {
+    "city": "Rustam",
+    "value": "Rustam"
+  },
+  {
+    "city": "Saddar",
+    "value": "Saddar"
+  },
+  {
+    "city": "Saddar",
+    "value": "Saddar"
+  },
+  {
+    "city": "Sadiqabad",
+    "value": "Sadiqabad"
+  },
+  {
+    "city": "Saeed Muhammad Kanrani",
+    "value": "Saeed Muhammad Kanrani"
+  },
+  {
+    "city": "Saeedabad",
+    "value": "Saeedabad"
+  },
+  {
+    "city": "Safdarabad",
+    "value": "Safdarabad"
+  },
+  {
+    "city": "Safi",
+    "value": "Safi"
+  },
+  {
+    "city": "Sahiwal",
+    "value": "Sahiwal"
+  },
+  {
+    "city": "Sahiwal",
+    "value": "Sahiwal"
+  },
+  {
+    "city": "Sakrand",
+    "value": "Sakrand"
+  },
+  {
+    "city": "Salarzai",
+    "value": "Salarzai"
+  },
+  {
+    "city": "Salehpat",
+    "value": "Salehpat"
+  },
+  {
+    "city": "Sam Rani Zai",
+    "value": "Sam Rani Zai"
+  },
+  {
+    "city": "Samarbagh",
+    "value": "Samarbagh"
+  },
+  {
+    "city": "Samaro",
+    "value": "Samaro"
+  },
+  {
+    "city": "Sambaza",
+    "value": "Sambaza"
+  },
+  {
+    "city": "Sambrial",
+    "value": "Sambrial"
+  },
+  {
+    "city": "Sammundri",
+    "value": "Sammundri"
+  },
+  {
+    "city": "Sangan",
+    "value": "Sangan"
+  },
+  {
+    "city": "Sanghar",
+    "value": "Sanghar"
+  },
+  {
+    "city": "Sangla Hill",
+    "value": "Sangla Hill"
+  },
+  {
+    "city": "Sangsillah",
+    "value": "Sangsillah"
+  },
+  {
+    "city": "Sanni",
+    "value": "Sanni"
+  },
+  {
+    "city": "Sar Kharan",
+    "value": "Sar Kharan"
+  },
+  {
+    "city": "Sarai Alamgir",
+    "value": "Sarai Alamgir"
+  },
+  {
+    "city": "Sarai Naurang",
+    "value": "Sarai Naurang"
+  },
+  {
+    "city": "Saranan",
+    "value": "Saranan"
+  },
+  {
+    "city": "Sararogha",
+    "value": "Sararogha"
+  },
+  {
+    "city": "Sargodha",
+    "value": "Sargodha"
+  },
+  {
+    "city": "Sariab",
+    "value": "Sariab"
+  },
+  {
+    "city": "Saroona",
+    "value": "Saroona"
+  },
+  {
+    "city": "Sehwan",
+    "value": "Sehwan"
+  },
+  {
+    "city": "Seo",
+    "value": "Seo"
+  },
+  {
+    "city": "Serwekai",
+    "value": "Serwekai"
+  },
+  {
+    "city": "Shabqadar",
+    "value": "Shabqadar"
+  },
+  {
+    "city": "Shah Alam",
+    "value": "Shah Alam"
+  },
+  {
+    "city": "Shah Bunder",
+    "value": "Shah Bunder"
+  },
+  {
+    "city": "Shah Faisal",
+    "value": "Shah Faisal"
+  },
+  {
+    "city": "Shah Kot",
+    "value": "Shah Kot"
+  },
+  {
+    "city": "Shah Mureed",
+    "value": "Shah Mureed"
+  },
+  {
+    "city": "Shahdad Kot",
+    "value": "Shahdad Kot"
+  },
+  {
+    "city": "Shahdadpur",
+    "value": "Shahdadpur"
+  },
+  {
+    "city": "Shaheed Meharabad Zehri",
+    "value": "Shaheed Meharabad Zehri"
+  },
+  {
+    "city": "Shahoo Garhi",
+    "value": "Shahoo Garhi"
+  },
+  {
+    "city": "Shahpur",
+    "value": "Shahpur"
+  },
+  {
+    "city": "Shahrig",
+    "value": "Shahrig"
+  },
+  {
+    "city": "Shakargarh",
+    "value": "Shakargarh"
+  },
+  {
+    "city": "Shaktoi",
+    "value": "Shaktoi"
+  },
+  {
+    "city": "Shalimar",
+    "value": "Shalimar"
+  },
+  {
+    "city": "Sharak Pur",
+    "value": "Sharak Pur"
+  },
+  {
+    "city": "Sharingal",
+    "value": "Sharingal"
+  },
+  {
+    "city": "Sheikhupura",
+    "value": "Sheikhupura"
+  },
+  {
+    "city": "Sherani",
+    "value": "Sherani"
+  },
+  {
+    "city": "Shewa",
+    "value": "Shewa"
+  },
+  {
+    "city": "Shikarpur",
+    "value": "Shikarpur"
+  },
+  {
+    "city": "Shinki",
+    "value": "Shinki"
+  },
+  {
+    "city": "Shorkot",
+    "value": "Shorkot"
+  },
+  {
+    "city": "Shujaabad",
+    "value": "Shujaabad"
+  },
+  {
+    "city": "Shujabad",
+    "value": "Shujabad"
+  },
+  {
+    "city": "Sialkot",
+    "value": "Sialkot"
+  },
+  {
+    "city": "Sibi",
+    "value": "Sibi"
+  },
+  {
+    "city": "Sillanwali",
+    "value": "Sillanwali"
+  },
+  {
+    "city": "Sindhri",
+    "value": "Sindhri"
+  },
+  {
+    "city": "Sinjawi",
+    "value": "Sinjawi"
+  },
+  {
+    "city": "Sinjhoro",
+    "value": "Sinjhoro"
+  },
+  {
+    "city": "Site",
+    "value": "Site"
+  },
+  {
+    "city": "Sobho Dero",
+    "value": "Sobho Dero"
+  },
+  {
+    "city": "Sohawa",
+    "value": "Sohawa"
+  },
+  {
+    "city": "Sohbatpur",
+    "value": "Sohbatpur"
+  },
+  {
+    "city": "Sonmiani/Winder",
+    "value": "Sonmiani/Winder"
+  },
+  {
+    "city": "Spinwam",
+    "value": "Spinwam"
+  },
+  {
+    "city": "Sui",
+    "value": "Sui"
+  },
+  {
+    "city": "Sujawal",
+    "value": "Sujawal"
+  },
+  {
+    "city": "Sujawal Junejo",
+    "value": "Sujawal Junejo"
+  },
+  {
+    "city": "Sukkur City",
+    "value": "Sukkur City"
+  },
+  {
+    "city": "Suntser",
+    "value": "Suntser"
+  },
+  {
+    "city": "Surab",
+    "value": "Surab"
+  },
+  {
+    "city": "Swabi",
+    "value": "Swabi"
+  },
+  {
+    "city": "Swat Rani Zai",
+    "value": "Swat Rani Zai"
+  },
+  {
+    "city": "Taftan",
+    "value": "Taftan"
+  },
+  {
+    "city": "Takht Bhai",
+    "value": "Takht Bhai"
+  },
+  {
+    "city": "Takht-e-Nasrati",
+    "value": "Takht-e-Nasrati"
+  },
+  {
+    "city": "Tala Gang",
+    "value": "Tala Gang"
+  },
+  {
+    "city": "Talao",
+    "value": "Talao"
+  },
+  {
+    "city": "Talhar",
+    "value": "Talhar"
+  },
+  {
+    "city": "Tall",
+    "value": "Tall"
+  },
+  {
+    "city": "Tamboo",
+    "value": "Tamboo"
+  },
+  {
+    "city": "Tamboo",
+    "value": "Tamboo"
+  },
+  {
+    "city": "Tandlian Wala",
+    "value": "Tandlian Wala"
+  },
+  {
+    "city": "Tando Adam",
+    "value": "Tando Adam"
+  },
+  {
+    "city": "Tando Allahyar",
+    "value": "Tando Allahyar"
+  },
+  {
+    "city": "Tando Bago",
+    "value": "Tando Bago"
+  },
+  {
+    "city": "Tando Ghulam Hyder",
+    "value": "Tando Ghulam Hyder"
+  },
+  {
+    "city": "Tando Muhammad Khan",
+    "value": "Tando Muhammad Khan"
+  },
+  {
+    "city": "Tangi",
+    "value": "Tangi"
+  },
+  {
+    "city": "Tangwani",
+    "value": "Tangwani"
+  },
+  {
+    "city": "Tank",
+    "value": "Tank"
+  },
+  {
+    "city": "Taunsa",
+    "value": "Taunsa"
+  },
+  {
+    "city": "Taxila",
+    "value": "Taxila"
+  },
+  {
+    "city": "Temergara",
+    "value": "Temergara"
+  },
+  {
+    "city": "Thal Chutyali",
+    "value": "Thal Chutyali"
+  },
+  {
+    "city": "Thano Bula Khan",
+    "value": "Thano Bula Khan"
+  },
+  {
+    "city": "Thatta",
+    "value": "Thatta"
+  },
+  {
+    "city": "Thul",
+    "value": "Thul"
+  },
+  {
+    "city": "Tiarza",
+    "value": "Tiarza"
+  },
+  {
+    "city": "Tiyar Essot",
+    "value": "Tiyar Essot"
+  },
+  {
+    "city": "Toba Tek Singh",
+    "value": "Toba Tek Singh"
+  },
+  {
+    "city": "Tohmulk",
+    "value": "Tohmulk"
+  },
+  {
+    "city": "Toi Khulla",
+    "value": "Toi Khulla"
+  },
+  {
+    "city": "Toisar",
+    "value": "Toisar"
+  },
+  {
+    "city": "Topi",
+    "value": "Topi"
+  },
+  {
+    "city": "Tump",
+    "value": "Tump"
+  },
+  {
+    "city": "Turbat",
+    "value": "Turbat"
+  },
+  {
+    "city": "Ubauro",
+    "value": "Ubauro"
+  },
+  {
+    "city": "Umer Kot",
+    "value": "Umer Kot"
+  },
+  {
+    "city": "Upper",
+    "value": "Upper"
+  },
+  {
+    "city": "Upper Kurram",
+    "value": "Upper Kurram"
+  },
+  {
+    "city": "Upper Mohmand",
+    "value": "Upper Mohmand"
+  },
+  {
+    "city": "Usta Muhammad",
+    "value": "Usta Muhammad"
+  },
+  {
+    "city": "Uthal",
+    "value": "Uthal"
+  },
+  {
+    "city": "Utman Khel",
+    "value": "Utman Khel"
+  },
+  {
+    "city": "Vehari",
+    "value": "Vehari"
+  },
+  {
+    "city": "Wadh",
+    "value": "Wadh"
+  },
+  {
+    "city": "Wana",
+    "value": "Wana"
+  },
+  {
+    "city": "Warah",
+    "value": "Warah"
+  },
+  {
+    "city": "Wari",
+    "value": "Wari"
+  },
+  {
+    "city": "Washuk",
+    "value": "Washuk"
+  },
+  {
+    "city": "Wazir",
+    "value": "Wazir"
+  },
+  {
+    "city": "Wazirabad",
+    "value": "Wazirabad"
+  },
+  {
+    "city": "Yak Machh",
+    "value": "Yak Machh"
+  },
+  {
+    "city": "Yake Ghund",
+    "value": "Yake Ghund"
+  },
+  {
+    "city": "Yazman",
+    "value": "Yazman"
+  },
+  {
+    "city": "Zafarwal",
+    "value": "Zafarwal"
+  },
+  {
+    "city": "Zamoran",
+    "value": "Zamoran"
+  },
+  {
+    "city": "Zehri",
+    "value": "Zehri"
+  },
+  {
+    "city": "Zhob",
+    "value": "Zhob"
+  },
+  {
+    "city": "Ziarat",
+    "value": "Ziarat"
+  },
+  {
+    "city": "Zimri Plaseen",
+    "value": "Zimri Plaseen"
+  }
 ]

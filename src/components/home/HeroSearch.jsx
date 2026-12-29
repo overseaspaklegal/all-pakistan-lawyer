@@ -1,3 +1,4 @@
+
 import { Search, MapPin, Scale } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +9,7 @@ import {
   setSelectedPractice,
 } from "../../features/directory/directorySlice";
 import { setFilter } from "../../features/lawyers/lawyersSlice";
-
+import SearchableCitySelect from "../common/SearchableCitySelect";
 export default function HeroSearch() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -50,27 +51,22 @@ export default function HeroSearch() {
         onSubmit={handleSubmit}
         className="mt-2 grid gap-3 rounded-2xl bg-white p-3 shadow-soft md:grid-cols-3 md:p-4"
       >
-        <label className="flex min-w-0 items-center gap-3 rounded-xl border-t border-slate-100 px-3 py-3 md:border-l md:border-t-0">
+        <label className="flex min-w-0 items-center gap-3 rounded-xl border-t border-slate-100 px-3 py-3 md:border-l md:border-t-0 ">
           <MapPin className="shrink-0 text-teal" size={20} />
 
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-bold tracking-wider text-slate-400">
+          <span className="min-w-0 flex-1 ">
+            <span className="block text-[13px] font-bold tracking-wider text-slate-400 cursor-pointer ">
               Choose a City
             </span>
 
-            <select
+            <SearchableCitySelect
               value={selectedCity}
-              onChange={(e) => handleCityChange(e.target.value)}
-              className="mt-1 w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none cursor-pointer"
-            >
-              <option value="">Any city</option>
+              onChange={handleCityChange}
+              options={judicialCities}
+              placeholder="Any city"
 
-              {judicialCities.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.city}
-                </option>
-              ))}
-            </select>
+            />
+
           </span>
         </label>
 

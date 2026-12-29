@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MessageCircle, X, Minus, Scale, CheckCircle2 } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient"; // Update path to your Supabase client
+import SearchableCitySelect from "../common/SearchableCitySelect";
 
 const AUTO_CLOSE_MS = 10000;
 
@@ -124,24 +125,16 @@ export default function WhatsAppPanel({
         {/* 4 Form Fields */}
         <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
           {/* 1. City Dropdown */}
-          <select
-            required
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#087F70]"
-          >
-            <option value="" disabled className="bg-white text-slate-800">
-              City select karein
-            </option>
-            {cities.map((item, idx) => {
-              const label = typeof item === "string" ? item : item.city;
-              return (
-                <option key={idx} value={label} className="bg-white text-slate-800">
-                  {label}
-                </option>
-              );
-            })}
-          </select>
+          
+   <div className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font- text-slate-800 focus-within:border-[#087F70]"
+      >
+  <SearchableCitySelect
+    value={city}
+    onChange={setCity}
+    options={cities}
+    placeholder="City select karein"
+  />
+</div>
 
           {/* 2. Name Input */}
           <input

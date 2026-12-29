@@ -4,6 +4,7 @@ import { MessageCircle, X, CheckCircle2 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import cities from "../../public/jsonData/JudicialCities.json";
 import categories from "../../public/jsonData/PracticeAreas.json";
+import SearchableCitySelect from "../components/common/SearchableCitySelect";
 
 export default function WhatsAppContact() {
     const [city, setCity] = useState("");
@@ -112,27 +113,15 @@ export default function WhatsAppContact() {
                         <form onSubmit={handleSubmit} className="space-y-3">
 
                             {/* City */}
-                            <select
-                                required
+                             <div className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font- text-slate-800 focus-within:border-[#087F70]"
+                                  >
+                              <SearchableCitySelect
                                 value={city}
-                                onChange={(e) => setCity(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-[#087F70]"
-                            >
-                                <option value="" disabled>
-                                    City select karein
-                                </option>
-
-                                {cities.map((item, idx) => {
-                                    const label =
-                                        typeof item === "string" ? item : item.city;
-
-                                    return (
-                                        <option key={idx} value={label}>
-                                            {label}
-                                        </option>
-                                    );
-                                })}
-                            </select>
+                                onChange={setCity}
+                                options={cities}
+                                placeholder="City select karein"
+                              />
+                            </div>
 
                             {/* Name */}
                             <input
