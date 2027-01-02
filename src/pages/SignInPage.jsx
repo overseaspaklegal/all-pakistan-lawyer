@@ -15,7 +15,7 @@ import {
   signInLawyer,
   clearAuthError,
 } from "../features/auth/authSlice";
-
+import { secureInputValue } from "../utils/inputSecurity";
 // Convert technical errors into user-friendly messages
 const getFriendlyError = (error) => {
   const message = String(error || "").toLowerCase();
@@ -172,7 +172,7 @@ const SignInPage = () => {
                 required
                 autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => setEmail(secureInputValue("email", e.target.value))}
                 placeholder="advocate@example.com"
                 disabled={loading}
                 className="w-full pl-10 pr-3.5 py-2.5 text-sm text-ink bg-paper/60 border border-ink/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal disabled:opacity-60"
@@ -197,7 +197,7 @@ const SignInPage = () => {
                 required
                 autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => setPassword(secureInputValue("password", e.target.value))}
                 placeholder="Enter your password"
                 disabled={loading}
                 className="w-full pl-10 pr-10 py-2.5 text-sm text-ink bg-paper/60 border border-ink/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal disabled:opacity-60"

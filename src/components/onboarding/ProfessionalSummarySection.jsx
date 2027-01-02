@@ -1,5 +1,5 @@
-
 import React from "react";
+import { secureInputValue } from "../../utils/inputSecurity";
 
 const ProfessionalSummarySection = ({ form, setForm }) => {
   return (
@@ -17,11 +17,12 @@ const ProfessionalSummarySection = ({ form, setForm }) => {
 
       <textarea
         rows={3}
+        maxLength={2000}
         value={form.bio || ""}
         onChange={(e) =>
           setForm((prev) => ({
             ...prev,
-            bio: e.target.value,
+            bio: secureInputValue("bio", e.target.value),
           }))
         }
         placeholder="Summarize your legal standing, notable court practice, litigation focus, and client approach..."

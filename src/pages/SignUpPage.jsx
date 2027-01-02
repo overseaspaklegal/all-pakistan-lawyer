@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { secureInputValue } from "../utils/inputSecurity";
 import {
   Scale,
   Mail,
@@ -82,16 +83,17 @@ const SignUpPage = () => {
   }, [dispatch]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+  const { name, value } = e.target;
+  const secureValue = secureInputValue(name, value);
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  setForm((prev) => ({
+    ...prev,
+    [name]: secureValue,
+  }));
 
-    setValidationError("");
-    dispatch(clearAuthError());
-  };
+  setValidationError("");
+  dispatch(clearAuthError());
+};
 
   const validateForm = () => {
     const fullName = form.fullName.trim();

@@ -1,5 +1,5 @@
-
 import React from "react";
+import { secureInputValue } from "../../utils/inputSecurity";
 
 export default function EducationSection({
   education,
@@ -39,13 +39,18 @@ export default function EducationSection({
           >
             <div className="md:col-span-4">
               <label className="block text-xs font-semibold mb-1">
-                Degree / Qualification 
+                Degree / Qualification
               </label>
               <input
                 type="text"
+                maxLength={150}
                 value={ed.degree}
                 onChange={(e) =>
-                  updateEducation(idx, "degree", e.target.value)
+                  updateEducation(
+                    idx,
+                    "degree",
+                    secureInputValue("educationDegree", e.target.value)
+                  )
                 }
                 placeholder="e.g. LL.B (Hons) / LL.M"
                 className="w-full rounded-xl border border-[#cfd8dc] px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#0f766e]"
@@ -54,13 +59,18 @@ export default function EducationSection({
 
             <div className="md:col-span-5">
               <label className="block text-xs font-semibold mb-1">
-                University / Institution Name 
+                University / Institution Name
               </label>
               <input
                 type="text"
+                maxLength={200}
                 value={ed.institution}
                 onChange={(e) =>
-                  updateEducation(idx, "institution", e.target.value)
+                  updateEducation(
+                    idx,
+                    "institution",
+                    secureInputValue("educationInstitution", e.target.value)
+                  )
                 }
                 placeholder="e.g. Punjab University Law College, Lahore"
                 className="w-full rounded-xl border border-[#cfd8dc] px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#0f766e]"
@@ -69,7 +79,7 @@ export default function EducationSection({
 
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold mb-1">
-                Passing Year 
+                Passing Year
               </label>
               <input
                 type="number"

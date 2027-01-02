@@ -13,7 +13,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#172b42",
-        "foregroundImage": "./assets/images/apl-pak-icon.png"
+        "foregroundImage": "./assets/images/law_scales.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.allpakistanlawyers.allpakistanlawyers"
@@ -31,7 +31,8 @@
           "image": "./assets/images/apl-spl-icon.png",
           "imageWidth": 180
         }
-      ]
+      ],
+       "expo-navigation-bar"
     ],
     "experiments": {
       "typedRoutes": true,

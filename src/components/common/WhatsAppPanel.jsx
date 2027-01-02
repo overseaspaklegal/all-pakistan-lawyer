@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MessageCircle, X, Minus, Scale, CheckCircle2 } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient"; // Update path to your Supabase client
 import SearchableCitySelect from "../common/SearchableCitySelect";
-
+import { secureInputValue } from "../../utils/inputSecurity";
 const AUTO_CLOSE_MS = 10000;
 
 export default function WhatsAppPanel({
@@ -125,23 +125,26 @@ export default function WhatsAppPanel({
         {/* 4 Form Fields */}
         <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
           {/* 1. City Dropdown */}
-          
-   <div className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font- text-slate-800 focus-within:border-[#087F70]"
-      >
-  <SearchableCitySelect
-    value={city}
-    onChange={setCity}
-    options={cities}
-    placeholder="City select karein"
-  />
-</div>
+
+          <div className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font- text-slate-800 focus-within:border-[#087F70]"
+          >
+            <SearchableCitySelect
+              value={city}
+              onChange={setCity}
+              options={cities}
+              placeholder="City select karein"
+            />
+          </div>
 
           {/* 2. Name Input */}
           <input
             type="text"
             required
+            maxLength={100}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) =>
+              setName(secureInputValue("fullName", e.target.value))
+            }
             placeholder="Apna naam likhein"
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#087F70]"
           />
@@ -150,8 +153,11 @@ export default function WhatsAppPanel({
           <input
             type="tel"
             required
+            maxLength={16}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) =>
+              setPhone(secureInputValue("whatsappNumber", e.target.value))
+            }
             placeholder="WhatsApp number (e.g. 03001234567)"
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#087F70]"
           />
@@ -192,59 +198,59 @@ export default function WhatsAppPanel({
         </p>
 
         {/* Confirmation Popup */}
-            {submittedOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#142129]/60 px-5 backdrop-blur-sm"
-                    role="dialog"
-                    aria-modal="true"
-                >
-                    <div className="relative w-full max-w-[340px] rounded-2xl border border-[#b47b00]/30 bg-white p-6 text-center shadow-2xl">
+        {submittedOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#142129]/60 px-5 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="relative w-full max-w-[340px] rounded-2xl border border-[#b47b00]/30 bg-white p-6 text-center shadow-2xl">
 
-                        {/* Close */}
-                        <button
-                            type="button"
-                            onClick={resetAndCloseAll}
-                            aria-label="Close confirmation"
-                            className="absolute right-3 top-3 rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                        >
-                            <X size={19} />
-                        </button>
+              {/* Close */}
+              <button
+                type="button"
+                onClick={resetAndCloseAll}
+                aria-label="Close confirmation"
+                className="absolute right-3 top-3 rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X size={19} />
+              </button>
 
-                        {/* Success Icon */}
-                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e5f5ec] text-[#087F70] ring-4 ring-[#e5f5ec]/60">
-                            <CheckCircle2 size={34} strokeWidth={2} />
-                        </div>
+              {/* Success Icon */}
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e5f5ec] text-[#087F70] ring-4 ring-[#e5f5ec]/60">
+                <CheckCircle2 size={34} strokeWidth={2} />
+              </div>
 
-                        <h2 className="mt-5 text-lg font-extrabold text-[#142129]">
-                            Request Received!
-                        </h2>
+              <h2 className="mt-5 text-lg font-extrabold text-[#142129]">
+                Request Received!
+              </h2>
 
-                        <p className="mt-2 text-sm leading-6 text-slate-600">
-                            Your legal assistance request has been submitted successfully.
-                        </p>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Your legal assistance request has been submitted successfully.
+              </p>
 
-                        <div className="mt-4 rounded-xl border border-[#d9e9df] bg-[#f2f8f3] px-4 py-3">
-                            <MessageCircle
-                                size={21}
-                                className="mx-auto mb-2 text-[#087F70]"
-                            />
+              <div className="mt-4 rounded-xl border border-[#d9e9df] bg-[#f2f8f3] px-4 py-3">
+                <MessageCircle
+                  size={21}
+                  className="mx-auto mb-2 text-[#087F70]"
+                />
 
-                            <p className="text-sm font-semibold leading-6 text-[#087F70]">
-                                Our lawyer will contact you shortly on WhatsApp.
-                            </p>
-                        </div>
+                <p className="text-sm font-semibold leading-6 text-[#087F70]">
+                  Our lawyer will contact you shortly on WhatsApp.
+                </p>
+              </div>
 
-                        <button
-                            type="button"
-                            onClick={resetAndCloseAll}
-                            className="mt-5 w-full rounded-xl bg-[#087F70] px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#066b5e]"
-                        >
-                            OK, Thank You
-                        </button>
+              <button
+                type="button"
+                onClick={resetAndCloseAll}
+                className="mt-5 w-full rounded-xl bg-[#087F70] px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#066b5e]"
+              >
+                OK, Thank You
+              </button>
 
-                    </div>
-                </div>
-            )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

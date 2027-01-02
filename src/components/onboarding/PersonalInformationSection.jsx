@@ -1,5 +1,6 @@
 
 import React from "react";
+import { secureInputValue } from "../../utils/inputSecurity";
 
 const GENDER_OPTIONS = [
   { value: "Male", gender: "Male" },
@@ -16,9 +17,13 @@ const PersonalInformationSection = ({ form, setForm }) => {
 
         <input
           type="text"
+          maxLength={100}
           value={form.name || ""}
           onChange={(e) =>
-            setForm((prev) => ({ ...prev, name: e.target.value }))
+            setForm((prev) => ({
+              ...prev,
+              name: secureInputValue("fullName", e.target.value),
+            }))
           }
           placeholder="Advocate Muhammad Afzal"
           className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0f766e]"
@@ -32,11 +37,15 @@ const PersonalInformationSection = ({ form, setForm }) => {
 
         <input
           type="tel"
+          maxLength={16}
           value={form.whatsapp_number || ""}
           onChange={(e) =>
             setForm((prev) => ({
               ...prev,
-              whatsapp_number: e.target.value,
+              whatsapp_number: secureInputValue(
+                "whatsappNumber",
+                e.target.value
+              ),
             }))
           }
           placeholder="0300-1234567"

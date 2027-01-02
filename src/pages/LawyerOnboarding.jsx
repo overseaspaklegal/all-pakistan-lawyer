@@ -17,6 +17,7 @@ import BarEnrollmentSection from "../components/onboarding/BarEnrollmentSection"
 import PersonalInformationSection from "../components/onboarding/PersonalInformationSection";
 import ProfessionalSummarySection from "../components/onboarding/ProfessionalSummarySection";
 import ProfileReviewModal from "../components/onboarding/ProfileReviewModal";
+import { secureInputValue } from "../utils/inputSecurity";
 import {
   toStoredValue,
   formatEducationRows,
@@ -83,9 +84,9 @@ export default function LawyerOnboardingPage() {
   const MAX_CATEGORIES = planLimits.categories;
 
   const isPracticeLocked =
-  membershipTier === "free" &&
-  practiceLockedUntil &&
-  new Date(practiceLockedUntil) > new Date();
+    membershipTier === "free" &&
+    practiceLockedUntil &&
+    new Date(practiceLockedUntil) > new Date();
   const [submittedProfileId, setSubmittedProfileId] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [documentFiles, setDocumentFiles] = useState({
@@ -376,7 +377,7 @@ export default function LawyerOnboardingPage() {
     return validateLawyerForm({
       form,
       imageFile,
-      
+
       documentFiles,
       hasLawyerProfile,
       maxCities: MAX_CITIES,
@@ -649,7 +650,9 @@ export default function LawyerOnboardingPage() {
                     <input
                       type={showNewPassword ? "text" : "password"}
                       value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
+                      onChange={(e) =>
+                        setNewPassword(secureInputValue("password", e.target.value))
+                      }
                       placeholder="Enter new password"
                       minLength={8}
                       maxLength={72}
@@ -675,7 +678,9 @@ export default function LawyerOnboardingPage() {
                     <input
                       type={showConfirmPassword ? "text" : "password"}
                       value={confirmNewPassword}
-                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      onChange={(e) =>
+                        setConfirmNewPassword(secureInputValue("password", e.target.value))
+                      }
                       placeholder="Confirm new password"
                       minLength={8}
                       maxLength={72}

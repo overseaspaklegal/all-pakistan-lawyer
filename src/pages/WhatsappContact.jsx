@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabaseClient";
 import cities from "../../public/jsonData/JudicialCities.json";
 import categories from "../../public/jsonData/PracticeAreas.json";
 import SearchableCitySelect from "../components/common/SearchableCitySelect";
-
+import { secureInputValue } from "../utils/inputSecurity";
 export default function WhatsAppContact() {
     const [city, setCity] = useState("");
     const [name, setName] = useState("");
@@ -28,7 +28,7 @@ export default function WhatsAppContact() {
         if (!city || !name.trim() || !phone.trim() || !category || loading) {
             return;
         }
-
+        if (name.length > 100 || phone.length > 16) return;
         setLoading(true);
 
         const cleanPhone = phone.replace(/\D/g, "");
@@ -113,22 +113,25 @@ export default function WhatsAppContact() {
                         <form onSubmit={handleSubmit} className="space-y-3">
 
                             {/* City */}
-                             <div className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font- text-slate-800 focus-within:border-[#087F70]"
-                                  >
-                              <SearchableCitySelect
-                                value={city}
-                                onChange={setCity}
-                                options={cities}
-                                placeholder="City select karein"
-                              />
+                            <div className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font- text-slate-800 focus-within:border-[#087F70]"
+                            >
+                                <SearchableCitySelect
+                                    value={city}
+                                    onChange={setCity}
+                                    options={cities}
+                                    placeholder="City select karein"
+                                />
                             </div>
 
                             {/* Name */}
                             <input
                                 type="text"
                                 required
+                                maxLength={100}
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                onChange={(e) =>
+                                    setName(secureInputValue("fullName", e.target.value))
+                                }
                                 placeholder="Apna naam likhein"
                                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-[#087F70]"
                             />
@@ -137,8 +140,11 @@ export default function WhatsAppContact() {
                             <input
                                 type="tel"
                                 required
+                                maxLength={16}
                                 value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
+                                onChange={(e) =>
+                                    setPhone(secureInputValue("whatsappNumber", e.target.value))
+                                }
                                 placeholder="WhatsApp number (03001234567)"
                                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-[#087F70]"
                             />

@@ -14,6 +14,27 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { signInLawyer, clearAuthError } from '../features/auth/authSlice';
 import { supabase } from '../lib/supabaseClient';
+
+// Frontend-only login attempt protection
+let loginAttempts = 0;
+let lockedUntil = 0;
+
+const getLockDuration = (attempts) => {
+  if (attempts === 3) return 30 * 1000;
+  if (attempts <= 5) return 2 * 60 * 1000;
+  if (attempts <= 7) return 5 * 60 * 1000;
+  return 15 * 60 * 1000;
+};
+
+const formatTime = (milliseconds) => {
+  const seconds = Math.ceil(milliseconds / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  return minutes > 0
+    ? `${minutes}m ${remainingSeconds}s`
+    : `${remainingSeconds}s`;
+};
 const getFriendlyError = (error) => {
   const message = String(error || '').toLowerCase();
 
@@ -41,58 +62,38 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [validationError, setValidationError] = useState('');
+  const [remainingTime, setRemainingTime] = useState(0);
 
+
+  useEffect(() => {
+    const updateTimer = () => {
+      const remaining = Math.max(0, lockedUntil - Date.now());
+
+      setRemainingTime(remaining);
+
+      if (remaining === 0) {
+        lockedUntil = 0;
+      }
+    };
+
+    updateTimer();
+
+    const timer = setInterval(updateTimer, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     dispatch(clearAuthError());
   }, [dispatch]);
 
-const [forgotLoading, setForgotLoading] = useState(false);
-const [forgotMessage, setForgotMessage] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotMessage, setForgotMessage] = useState('');
 
-const handleForgotPassword = async () => {
-  if (forgotLoading || loading) return;
+  const handleForgotPassword = async () => {
+    if (forgotLoading || loading) return;
 
-  setForgotMessage('');
-  setValidationError('');
-  dispatch(clearAuthError());
-
-  const cleanEmail = email.trim();
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailRegex.test(cleanEmail)) {
-    setValidationError('Please enter a valid email address.');
-    return;
-  }
-
-  try {
-    setForgotLoading(true);
-
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      cleanEmail,
-      {
-        redirectTo: `${process.env.EXPO_PUBLIC_WEBSITE_URL}/password-reset`,
-      }
-    );
-
-    if (error) throw error;
-
-    setForgotMessage(
-      'If an account exists with this email, a password reset link will be sent.'
-    );
-  } catch (err) {
-    setValidationError(
-      err.message || 'Unable to send reset email. Please try again.'
-    );
-  } finally {
-    setForgotLoading(false);
-  }
-};
-
-  const handleSubmit = async () => {
-    if (loading) return;
-
+    setForgotMessage('');
     setValidationError('');
     dispatch(clearAuthError());
 
@@ -105,40 +106,113 @@ const handleForgotPassword = async () => {
       return;
     }
 
-    if (!password.trim()) {
-      setValidationError('Password is required.');
-      return;
-    }
+    try {
+      setForgotLoading(true);
 
-    if (password.length < 8) {
-      setValidationError('Password must be at least 8 characters.');
-      return;
-    }
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        cleanEmail,
+        {
+          redirectTo: `${process.env.EXPO_PUBLIC_WEBSITE_URL}/password-reset`,
+        }
+      );
 
-    if (password.length > 72) {
-      setValidationError('Password cannot exceed 72 characters.');
-      return;
-    }
+      if (error) throw error;
 
-    await dispatch(
-      signInLawyer({
-        email: cleanEmail,
-        password,
-      })
-    );
+      setForgotMessage(
+        'If an account exists with this email, a password reset link will be sent.'
+      );
+    } catch (err) {
+      setValidationError(
+        err.message || 'Unable to send reset email. Please try again.'
+      );
+    } finally {
+      setForgotLoading(false);
+    }
   };
 
-return (
+  const handleSubmit = async () => {
+    if (loading || remainingTime > 0) return;
+
+    setValidationError('');
+    setForgotMessage('');
+    dispatch(clearAuthError());
+
+   const cleanEmail = email.trim();
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if (!cleanEmail) {
+  setValidationError('Email address is required.');
+  return;
+}
+
+if (cleanEmail.length > 254) {
+  setValidationError('Email cannot exceed 254 characters.');
+  return;
+}
+
+if (!emailRegex.test(cleanEmail)) {
+  setValidationError('Please enter a valid email address.');
+  return;
+}
+
+if (!password) {
+  setValidationError('Password is required.');
+  return;
+}
+
+if (password.length < 8) {
+  setValidationError('Password must be at least 8 characters.');
+  return;
+}
+
+if (password.length > 72) {
+  setValidationError('Password cannot exceed 72 characters.');
+  return;
+}
+
+    try {
+      await dispatch(
+        signInLawyer({
+          email: cleanEmail,
+          password,
+        })
+      ).unwrap();
+
+      // Successful login
+      loginAttempts = 0;
+      lockedUntil = 0;
+      setRemainingTime(0);
+
+    } catch (err) {
+      const message = String(
+        typeof err === 'string' ? err : err?.message || ''
+      ).toLowerCase();
+
+      if (message.includes('invalid login credentials')) {
+        loginAttempts += 1;
+
+        if (loginAttempts >= 3) {
+          const duration = getLockDuration(loginAttempts);
+
+          lockedUntil = Date.now() + duration;
+          setRemainingTime(duration);
+        }
+      }
+    }
+  };
+
+  return (
     <KeyboardAvoidingView
-  style={styles.screen}
-  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-  keyboardVerticalOffset={Platform.OS === 'ios' ? 20 : 0}
->
-  <ScrollView
-    contentContainerStyle={[styles.scroll, { paddingBottom: 140 }]}
-    keyboardShouldPersistTaps="handled"
-    showsVerticalScrollIndicator={false}
-  >
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 20 : 0}
+    >
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: 140 }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.card}>
           <View style={styles.topAccent} />
 
@@ -149,7 +223,7 @@ return (
             </View>
 
             <Text style={styles.greeting}>Welcome back, Advocate</Text>
-            
+
           </View>
 
           <View style={styles.infoBanner}>
@@ -167,7 +241,15 @@ return (
               </Text>
             </View>
           )}
-
+          {remainingTime > 0 && (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>
+                Too many incorrect login attempts.
+                {'\n'}
+                Please try again in {formatTime(remainingTime)}.
+              </Text>
+            </View>
+          )}
           <Text style={styles.label}>EMAIL ADDRESS</Text>
           <TextInput
             style={styles.input}
@@ -220,9 +302,12 @@ return (
           )}
 
           <Pressable
-            style={[styles.button, loading && styles.disabledButton]}
+            style={[
+              styles.button,
+              (loading || remainingTime > 0) && styles.disabledButton
+            ]}
             onPress={handleSubmit}
-            disabled={loading}
+            disabled={loading || remainingTime > 0}
           >
             {loading ? (
               <ActivityIndicator color="#f7f4ed" />

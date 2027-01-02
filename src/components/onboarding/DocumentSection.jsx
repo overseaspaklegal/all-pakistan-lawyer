@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
-
+import { compressImage } from "../../utils/compressImage";
 const DOCUMENTS = [
   { key: "cnic_front", label: "CNIC Front" },
   { key: "cnic_back", label: "CNIC Back" },
@@ -139,11 +139,10 @@ export default function DocumentsSection({
           return (
             <div
               key={doc.key}
-              className={`rounded-2xl border p-4 transition-all ${
-                hasFile
+              className={`rounded-2xl border p-4 transition-all ${hasFile
                   ? "border-[#0f766e]/40 bg-[#0f766e]/[0.04]"
                   : "border-[#e6dfd1] bg-[#faf8f3]"
-              }`}
+                }`}
             >
               {/* Card Title + Status Pill Only */}
               <div className="flex items-center justify-between gap-2">
@@ -205,11 +204,16 @@ export default function DocumentsSection({
                 id={`doc-upload-${doc.key}`}
                 type="file"
                 accept="image/jpeg,image/png,image/webp,application/pdf"
-                onChange={(e) =>
-                  handleDocumentChange(doc.key, e.target.files?.[0])
-                }
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+
+                  const compressedFile = await compressImage(file, 200);
+                  handleDocumentChange(doc.key, compressedFile);
+                }}
                 className="sr-only"
               />
+
             </div>
           );
         })}

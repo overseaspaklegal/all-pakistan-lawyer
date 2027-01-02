@@ -3,14 +3,13 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { StatusBar } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
 import { store } from '../store';
 import { fetchCurrentSession } from '../features/auth/authSlice';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-
 SplashScreen.preventAutoHideAsync();
 
 function AuthNavigator() {

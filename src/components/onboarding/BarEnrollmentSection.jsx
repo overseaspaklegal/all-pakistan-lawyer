@@ -1,5 +1,5 @@
-
 import { InputField } from "./FormFields";
+import { secureInputValue } from "../../utils/inputSecurity";
 
 export default function BarEnrollmentSection({
   form,
@@ -9,9 +9,19 @@ export default function BarEnrollmentSection({
   toggleLanguage,
 }) {
   const updateField = (field, value) => {
+    const limits = {
+      license_number: "licenseNumber",
+      cnic_no: "cnic",
+      chamber_address: "chamberAddress",
+    };
+
+    const secureValue = limits[field]
+      ? secureInputValue(limits[field], value)
+      : value;
+
     setForm((prev) => ({
       ...prev,
-      [field]: value,
+      [field]: secureValue,
     }));
   };
 
@@ -36,7 +46,6 @@ export default function BarEnrollmentSection({
             className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0f766e]"
           >
             <option value="">Select court</option>
-
             {courts.map((court) => (
               <option key={court.value} value={court.value}>
                 {court.court}
@@ -61,8 +70,7 @@ export default function BarEnrollmentSection({
           </label>
           <input
             type="text"
-           
-            max={15}
+            maxLength={15}
             value={form.cnic_no}
             onChange={(e) =>
               updateField("cnic_no", e.target.value)
@@ -70,7 +78,6 @@ export default function BarEnrollmentSection({
             placeholder="xxxxx-xxxxxxx-x"
             className="w-full rounded-xl border border-[#cfd8dc] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0f766e]"
           />
-
         </div>
 
         <InputField
@@ -83,7 +90,6 @@ export default function BarEnrollmentSection({
             updateField("total_experience_years", e.target.value)
           }
           placeholder="e.g. 11"
-
         />
       </div>
 
@@ -95,6 +101,7 @@ export default function BarEnrollmentSection({
 
         <input
           type="text"
+          maxLength={300}
           value={form.chamber_address}
           onChange={(e) =>
             updateField("chamber_address", e.target.value)
@@ -124,10 +131,11 @@ export default function BarEnrollmentSection({
                 type="button"
                 key={lang.value}
                 onClick={() => toggleLanguage(lang.value)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${active
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  active
                     ? "bg-[#142129] text-white border-[#142129]"
                     : "bg-[#f7f4ed] text-[#142129] border-[#dcd5c7] hover:border-[#142129]"
-                  }`}
+                }`}
               >
                 {lang.language}
               </button>
